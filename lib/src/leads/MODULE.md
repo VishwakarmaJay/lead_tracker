@@ -27,7 +27,7 @@ The detail screen's actions include **Add recording** (file-picker fallback → 
 
 ## Public for other features
 
-- `ui/components/lead_picker_sheet.dart` — `showLeadPicker(context)` → `Lead?`.
+- `ui/components/lead_picker_sheet.dart` — `showLeadPicker(context, title:, subtitle:, allowAddLead:)` → `Lead?` (search with match highlight, count strip, temperature tags; `allowAddLead` adds an "Add new lead" footer that closes the picker and opens the form). `highlightMatch`.
 - `ui/components/lead_labels.dart` — `status.label/color`, `temperature.label/color/icon`, `leadInitials`, `LeadAvatar` (two initials; temperature shown by ring colour **and** an icon, read out as "Hot lead"), `LabelPill` (shrinks with large text).
 
 The lead row wraps onto two lines with large text sizes instead of overflowing (tested at 2×).

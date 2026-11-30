@@ -122,6 +122,10 @@ class _RecordingPlayerState extends State<RecordingPlayer> {
                   children: [
                     IconButton.filled(
                       tooltip: state.playing && !completed ? 'Pause' : 'Play',
+                      iconSize: 30,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(52),
+                      ),
                       onPressed: () => _togglePlay(state),
                       icon: Icon(
                         completed
@@ -149,6 +153,14 @@ class _RecordingPlayerState extends State<RecordingPlayer> {
                       ),
                     ),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: context.colors.mutedText.withValues(
+                          alpha: 0.08,
+                        ),
+                        foregroundColor: context.colors.text,
+                        shape: const StadiumBorder(),
+                        visualDensity: VisualDensity.compact,
+                      ),
                       onPressed: _cycleSpeed,
                       child: Text('${_speed.toString().replaceAll('.0', '')}×'),
                     ),

@@ -4,7 +4,7 @@
 
 ## Screens
 
-`CallsPage` (`CallsRoute`, tab) — calls logged in Lead Tracker, newest first, with the lead's name (tap opens the lead). **Log call** → lead picker → log sheet. States clearly that it isn't the phone's call history.
+`CallsPage` (`CallsRoute`, tab) — `AppTabHeader`; calls logged in Lead Tracker, newest first, grouped by day under pinned strips ("TODAY · 4 calls"). Row: type icon (red when unanswered), "Name • outcome tag", time · duration, summary; tap opens the lead. **Log call** → lead picker (with *Add new lead*) → log sheet. The empty state says clearly that it isn't the phone's call history.
 
 ## Providers
 
@@ -16,8 +16,8 @@
 ## Public for other features
 
 - `ui/components/log_call_sheet.dart` — `showLogCallSheet(context, leadId:, leadName:, currentTemperature:, existing:, calledAt:)` → `bool` saved. New calls can also add a follow-up (No / Tomorrow / In 3 days / Next week) — `CallLogInput.followUpAt`, created through the follow-up service with the summary as its note.
-- `ui/components/call_log_tile.dart` — `CallLogTile`.
-- `ui/components/call_labels.dart` — `callType.label/icon/color`, `disposition.label`.
+- `ui/components/call_log_tile.dart` — `CallLogTile` (with `leadName`: name + outcome tag + chevron, plain summary; without: outcome title, summary bubble).
+- `ui/components/call_labels.dart` — `callType.label/icon/color`, `disposition.label/color`, `call.outcomeLabel/outcomeColor/unanswered`.
 
 ## Data
 

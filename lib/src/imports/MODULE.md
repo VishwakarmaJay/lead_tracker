@@ -10,11 +10,11 @@ XLSX / CSV lead import. Nothing is saved until the user confirms on the review s
 
 | State | Section | What |
 | --- | --- | --- |
-| `ImportStart(error?)` | `import_start_section.dart` | What the file needs; **Choose file**; last error |
+| `ImportStart(error?)` | `import_start_section.dart` | What the file needs (card + supported formats); **Choose file**; last error |
 | `ImportWorking(message)` | (in page) | Reading / checking / importing |
-| `ImportMapping` | `import_mapping_section.dart` | Sheet picker (XLSX), a dropdown per field with sample values; **Check rows** once Name and Phone are mapped |
-| `ImportReview` | `import_review_section.dart` | Counts per outcome, include switches, every row with reason; **Import N leads** |
-| `ImportDone` | `import_done_section.dart` | Imported / skipped; View leads; Import another file |
+| `ImportMapping` | `import_mapping_section.dart` | "Step 2 of 3" + file card (`ui/components/import_file_card.dart`), sheet picker (XLSX), per field: Matched / Required / Optional tag, dropdown, sample values or "Will be left empty"; **Check rows** once Name and Phone are mapped |
+| `ImportReview` | `import_review_section.dart` | "Step 3 of 3", count cards with include switches, row filter chips (All / Valid / Needs a look / Skipped), rows in one card with an Import / Skip / Skipped tag; **Re-match** · **Import N leads** |
+| `ImportDone` | `import_done_section.dart` | Imported count; card: saved on this phone, skipped rows by reason (`ImportDone.skippedBy`, from `ImportPreview.skippedByOutcome`); View leads; Import another file |
 
 System back steps back (review → mapping → start) instead of leaving mid-way.
 

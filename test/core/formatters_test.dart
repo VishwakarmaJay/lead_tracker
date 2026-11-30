@@ -25,6 +25,22 @@ void main() {
     );
   });
 
+  test('formatDay names today, yesterday and tomorrow', () {
+    expect(formatDay(DateTime(2026, 11, 24, 0, 1), now: now), 'Today');
+    expect(formatDay(DateTime(2026, 11, 23, 23), now: now), 'Yesterday');
+    expect(formatDay(DateTime(2026, 11, 25, 10), now: now), 'Tomorrow');
+    expect(formatDay(DateTime(2026, 11, 28), now: now), '28 Nov 2026');
+    expect(
+      formatDateTime(DateTime(2026, 11, 25, 10), now: now),
+      'Tomorrow, 10:00 AM',
+    );
+  });
+
+  test('formatFileSize', () {
+    expect(formatFileSize(421888), '412 KB');
+    expect(formatFileSize(1468006), '1.4 MB');
+  });
+
   test('formatCallDuration', () {
     expect(formatCallDuration(45), '45s');
     expect(formatCallDuration(125), '2m 05s');

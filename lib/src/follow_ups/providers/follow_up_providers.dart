@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:lead_tracker/src/calls/providers/pending_call_provider.dart';
 import 'package:lead_tracker/src/dashboard/providers/dashboard_provider.dart';
 import 'package:lead_tracker/src/follow_ups/data/follow_up_repository.dart';
 import 'package:lead_tracker/src/follow_ups/data/models/follow_up.dart';
 import 'package:lead_tracker/src/follow_ups/services/follow_up_service.dart';
+import 'package:lead_tracker/src/leads/data/lead_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'follow_up_providers.g.dart';
@@ -40,6 +42,18 @@ class FollowUpList extends _$FollowUpList {
 
   Future<void> reschedule(FollowUp followUp, DateTime dueAt) =>
       _change(followUp, (s) => s.reschedule(followUp.id, dueAt));
+
+  /// Opens the dialer for [leadId] and remembers the call, so "Log call" is
+  /// offered on return. False when the lead is gone or no dialer opened.
+  Future<bool> callLead(int leadId) async {
+    // Read before the await: this provider may be rebuilt meanwhile.
+    final tracker = ref.read(pendingCallTrackerProvider.notifier);
+    final lead = await ref.read(leadRepositoryProvider).getLeadById(leadId);
+    if (lead == null) {
+      return false;
+    }
+    return tracker.dial(lead);
+  }
 
   Future<void> _change(
     FollowUp followUp,

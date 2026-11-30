@@ -22,19 +22,32 @@ String formatDate(DateTime time) {
   return '${local.day} ${_months[local.month - 1]} ${local.year}';
 }
 
-/// `Today, 3:05 PM` · `Yesterday, 3:05 PM` · `24 Nov 2026, 3:05 PM`
-String formatDateTime(DateTime time, {DateTime? now}) {
+/// `Today` · `Yesterday` · `Tomorrow` · `24 Nov 2026` (local days).
+String formatDay(DateTime time, {DateTime? now}) {
   final local = time.toLocal();
   final today = (now ?? DateTime.now()).toLocal();
-  final day = DateTime(local.year, local.month, local.day);
-  final todayDay = DateTime(today.year, today.month, today.day);
-  final difference = todayDay.difference(day).inDays;
-  final datePart = switch (difference) {
+  // UTC dates so a daylight-saving change can't make a day 23 hours long.
+  final day = DateTime.utc(local.year, local.month, local.day);
+  final todayDay = DateTime.utc(today.year, today.month, today.day);
+  return switch (todayDay.difference(day).inDays) {
     0 => 'Today',
     1 => 'Yesterday',
+    -1 => 'Tomorrow',
     _ => formatDate(local),
   };
-  return '$datePart, ${formatTime(local)}';
+}
+
+/// `Today, 3:05 PM` · `Yesterday, 3:05 PM` · `Tomorrow, 10:00 AM` ·
+/// `24 Nov 2026, 3:05 PM`
+String formatDateTime(DateTime time, {DateTime? now}) =>
+    '${formatDay(time, now: now)}, ${formatTime(time)}';
+
+/// `412 KB` · `1.4 MB`
+String formatFileSize(int bytes) {
+  if (bytes < 1024 * 1024) {
+    return '${(bytes / 1024).toStringAsFixed(0)} KB';
+  }
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
 /// `45s` · `2m 05s` · `1h 02m`

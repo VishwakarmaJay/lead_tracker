@@ -6,6 +6,7 @@ import 'package:lead_tracker/core/utils/formatters.dart';
 import 'package:lead_tracker/src/follow_ups/data/models/follow_up.dart';
 import 'package:lead_tracker/src/follow_ups/providers/follow_up_providers.dart';
 import 'package:lead_tracker/src/follow_ups/ui/components/follow_up_dates.dart';
+import 'package:lead_tracker/src/shared/components/app_section.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
 
 /// Create or edit a follow-up. Returns true when saved.
@@ -124,7 +125,9 @@ class _FollowUpSheetState extends ConsumerState<_FollowUpSheet> {
   @override
   Widget build(BuildContext context) {
     final saving = ref.watch(followUpEditorProvider);
-    final isPast = _dueAt.isBefore(DateTime.now());
+    final now = DateTime.now();
+    final isPast = _dueAt.isBefore(now);
+    final colors = context.colors;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -132,12 +135,55 @@ class _FollowUpSheetState extends ConsumerState<_FollowUpSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              widget.existing == null ? 'New follow-up' : 'Edit follow-up',
-              style: context.text.title,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          widget.existing == null
+                              ? 'New follow-up'
+                              : 'Edit follow-up',
+                          style: context.text.title,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: colors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              widget.leadName,
+                              style: context.text.body,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
             ),
-            Text(widget.leadName, style: context.text.bodyMuted),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            const AppOverline('What to do'),
+            const SizedBox(height: 8),
             TextField(
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
@@ -147,48 +193,104 @@ class _FollowUpSheetState extends ConsumerState<_FollowUpSheet> {
                 }
               },
               decoration: InputDecoration(
-                labelText: 'What to do',
+                hintText: 'e.g. Send the revised quote',
                 errorText: _titleError,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            const AppOverline('Quick timeframe'),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 for (final quick in QuickFollowUp.values)
-                  ActionChip(
+                  ChoiceChip(
                     label: Text(quick.label),
-                    onPressed: () =>
+                    selected: _dueAt == quick.from(now),
+                    onSelected: (_) =>
                         setState(() => _dueAt = quick.from(DateTime.now())),
                   ),
               ],
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event),
-              title: Text(formatDateTime(_dueAt)),
-              subtitle: isPast
-                  ? Text(
-                      'This time has passed — it will show as overdue.',
-                      style: context.text.caption.copyWith(
-                        color: context.colors.warning,
+            const SizedBox(height: 20),
+            const AppOverline('Scheduled date & time'),
+            const SizedBox(height: 8),
+            Material(
+              color: colors.primary.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: _pickWhen,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.event, color: colors.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          formatDateTime(_dueAt),
+                          style: context.text.subtitle,
+                        ),
                       ),
-                    )
-                  : null,
-              trailing: const Icon(Icons.edit_outlined),
-              onTap: _pickWhen,
+                      Icon(
+                        Icons.edit_outlined,
+                        color: colors.mutedText,
+                        semanticLabel: 'Change date and time',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(
+                  isPast ? Icons.warning_amber_rounded : Icons.info_outline,
+                  size: 16,
+                  color: isPast ? colors.warning : colors.mutedText,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    isPast
+                        ? 'This time has passed — it will show as overdue.'
+                        : 'Your local time · ${describeDueIn(_dueAt, now)}',
+                    style: context.text.caption.copyWith(
+                      color: isPast ? colors.warning : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const AppOverline('Note (optional)'),
+            const SizedBox(height: 8),
             TextField(
               controller: _note,
               minLines: 2,
               maxLines: 5,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Note (optional)'),
+              decoration: const InputDecoration(
+                hintText: 'Anything to remember for this follow-up',
+              ),
             ),
             const SizedBox(height: 24),
-            FilledButton(
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: saving ? null : _save,
-              child: Text(saving ? 'Saving…' : 'Save'),
+              icon: const Icon(Icons.check),
+              label: Text(saving ? 'Saving…' : 'Save'),
             ),
           ],
         ),

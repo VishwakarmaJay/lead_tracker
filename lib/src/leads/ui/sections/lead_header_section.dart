@@ -5,6 +5,7 @@ import 'package:lead_tracker/core/extension/context.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/providers/lead_detail_provider.dart';
 import 'package:lead_tracker/src/leads/ui/components/lead_labels.dart';
+import 'package:lead_tracker/src/shared/components/app_section.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
 
 /// Two cards: name and company, then the status and temperature controls.
@@ -65,7 +66,7 @@ class LeadHeaderSection extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const _Overline('Status'),
+                      const AppOverline('Status'),
                       const SizedBox(width: 16),
                       // As wide as the longest status, but never wider than
                       // the card (large text sizes): then it ellipsizes.
@@ -87,7 +88,7 @@ class LeadHeaderSection extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const _Overline('Lead temperature'),
+                  const AppOverline('Lead temperature'),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -113,24 +114,6 @@ class LeadHeaderSection extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Small upper-case label, e.g. "STATUS".
-class _Overline extends StatelessWidget {
-  const _Overline(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: context.text.caption.copyWith(
-        letterSpacing: 1,
-        fontWeight: FontWeight.w500,
       ),
     );
   }

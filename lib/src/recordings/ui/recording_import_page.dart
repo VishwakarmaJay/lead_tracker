@@ -15,6 +15,7 @@ import 'package:lead_tracker/src/recordings/services/recording_import_service.da
 import 'package:lead_tracker/src/recordings/ui/components/call_choice_list.dart';
 import 'package:lead_tracker/src/recordings/ui/components/recording_player.dart';
 import 'package:lead_tracker/src/routes/app_router.gr.dart';
+import 'package:lead_tracker/src/shared/components/app_section.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
 
 /// Attach one pending recording to a lead. The user always picks the lead
@@ -169,59 +170,91 @@ class _RecordingImportPageState extends ConsumerState<RecordingImportPage> {
     final saving = ref.watch(recordingImportControllerProvider);
     final lead = _lead;
     final file = widget.recording;
+    final colors = context.colors;
     final details = [
-      if (file.sizeBytes != null) _formatSize(file.sizeBytes!),
+      if (file.sizeBytes != null) formatFileSize(file.sizeBytes!),
       if (file.mimeType != null) file.mimeType!,
     ].join(' · ');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Save recording')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.audio_file, color: context.colors.primary),
-                      const SizedBox(width: 8),
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.audio_file_outlined,
+                          color: colors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          file.displayName ?? 'Shared recording',
-                          style: context.text.label,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              file.displayName ?? 'Shared recording',
+                              style: context.text.label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (details.isNotEmpty)
+                              Text(details, style: context.text.caption),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  if (details.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4, left: 32),
-                      child: Text(details, style: context.text.caption),
-                    ),
                   const SizedBox(height: 12),
                   Text(
                     'Listen to check who the call is with.',
                     style: context.text.caption,
                   ),
+                  const SizedBox(height: 4),
                   RecordingPlayer(path: file.path),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-          Text('Who is this call with?', style: context.text.subtitle),
+          _Heading(
+            'Who is this call with?',
+            trailing: lead == null ? 'Required' : null,
+          ),
           const SizedBox(height: 8),
           if (lead != null)
             Card(
               margin: EdgeInsets.zero,
               child: ListTile(
+                contentPadding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
                 leading: LeadAvatar(lead: lead),
-                title: Text(lead.name),
+                title: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(lead.name, style: context.text.label),
+                    if (lead.temperature != LeadTemperature.unrated)
+                      AppTag(
+                        lead.temperature.label,
+                        color: lead.temperature.color(context),
+                      ),
+                  ],
+                ),
                 subtitle: Text(
                   [lead.company, lead.phone].whereType<String>().join(' · '),
                 ),
@@ -231,67 +264,131 @@ class _RecordingImportPageState extends ConsumerState<RecordingImportPage> {
                 ),
               ),
             )
-          else ...[
+          else
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                backgroundColor: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: _chooseLead,
               icon: const Icon(Icons.person_search),
               label: const Text('Choose lead'),
             ),
-            _RecentCallLeads(onSelected: _selectLeadById),
-          ],
+          _RecentCallLeads(
+            selectedLeadId: lead?.id,
+            onSelected: _selectLeadById,
+          ),
           if (lead != null) ...[
             const SizedBox(height: 24),
-            Text(
-              'Link to a logged call (optional)',
-              style: context.text.subtitle,
-            ),
+            const _Heading('Link to a logged call (optional)'),
+            const SizedBox(height: 8),
             CallChoiceList(
               leadId: lead.id,
               selectedCallId: _callLogId,
               onChanged: (id) => setState(() => _callLogId = id),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
+          const _Heading('Notes (optional)'),
+          const SizedBox(height: 8),
           TextField(
             controller: _notes,
-            minLines: 2,
-            maxLines: 5,
+            minLines: 3,
+            maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Notes (optional)'),
+            decoration: const InputDecoration(
+              hintText: 'e.g. discussed pricing and timeline',
+            ),
           ),
-          const SizedBox(height: 96),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton(
-            onPressed: lead == null || saving ? null : _save,
-            child: Text(
-              saving
-                  ? 'Saving…'
-                  : lead == null
-                  ? 'Choose a lead to save'
-                  : 'Save to ${lead.name}',
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.border)),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: lead == null || saving ? null : _save,
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(
+                    saving
+                        ? 'Saving…'
+                        : lead == null
+                        ? 'Choose a lead to save'
+                        : 'Save to ${lead.name}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.lock_outline, size: 14, color: colors.mutedText),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Kept in Lead Tracker on this phone only.',
+                        style: context.text.caption,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
 
-  static String _formatSize(int bytes) {
-    if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(0)} KB';
-    }
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+class _Heading extends StatelessWidget {
+  const _Heading(this.text, {this.trailing});
+
+  final String text;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(text, style: context.text.subtitle),
+          ),
+        ),
+        if (trailing != null) Text(trailing!, style: context.text.caption),
+      ],
+    );
   }
 }
 
-/// Shortcuts to leads called in the last 24 hours. The user still chooses.
+/// Shortcuts to leads called in the last 24 hours. The user still chooses;
+/// the chosen one is shown selected.
 class _RecentCallLeads extends ConsumerWidget {
-  const _RecentCallLeads({required this.onSelected});
+  const _RecentCallLeads({
+    required this.selectedLeadId,
+    required this.onSelected,
+  });
 
+  final int? selectedLeadId;
   final ValueChanged<int> onSelected;
 
   @override
@@ -306,7 +403,7 @@ class _RecentCallLeads extends ConsumerWidget {
             item.call.calledAt.isAfter(since) &&
             seen.add(item.call.leadId!))
           item,
-    ].take(3).toList();
+    ].take(5).toList();
     if (recent.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -316,20 +413,24 @@ class _RecentCallLeads extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Called recently', style: context.text.caption),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final item in recent)
-                ActionChip(
-                  avatar: const Icon(Icons.history, size: 18),
-                  label: Text(
-                    '${item.leadName ?? 'Lead'} · '
-                    '${formatTime(item.call.calledAt)}',
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final item in recent) ...[
+                  ChoiceChip(
+                    label: Text(
+                      '${item.leadName ?? 'Lead'} · '
+                      '${formatTime(item.call.calledAt)}',
+                    ),
+                    selected: item.call.leadId == selectedLeadId,
+                    onSelected: (_) => onSelected(item.call.leadId!),
                   ),
-                  onPressed: () => onSelected(item.call.leadId!),
-                ),
-            ],
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
           ),
         ],
       ),

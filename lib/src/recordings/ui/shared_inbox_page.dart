@@ -13,6 +13,7 @@ import 'package:lead_tracker/src/recordings/providers/shared_inbox_provider.dart
 import 'package:lead_tracker/src/routes/app_router.gr.dart';
 import 'package:lead_tracker/src/shared/components/app_confirmation.dart';
 import 'package:lead_tracker/src/shared/components/app_empty_widget.dart';
+import 'package:lead_tracker/src/shared/components/app_section.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
 
 /// Recordings shared into the app that still need a lead. They stay here —
@@ -24,6 +25,7 @@ class SharedInboxPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(sharedInboxProvider);
+    final colors = context.colors;
     return Scaffold(
       appBar: AppBar(title: const Text('Shared recordings')),
       body: items.isEmpty
@@ -39,14 +41,96 @@ class SharedInboxPage extends ConsumerWidget {
                 label: const Text('Pick an audio file'),
               ),
             )
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return _SharedItemCard(key: ValueKey(item.id), item: item);
-              },
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_outline, color: colors.primary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Recordings you share into Lead Tracker wait here '
+                          'until you save them to a lead.',
+                          style: context.text.body,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: AppSectionHeader(
+                    label: 'Waiting for a lead (${items.length})',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final item in items) ...[
+                  _SharedItemCard(key: ValueKey(item.id), item: item),
+                  const SizedBox(height: 12),
+                ],
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'How to share recordings',
+                      style: context.text.subtitle,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: colors.mutedText.withValues(
+                                alpha: 0.08,
+                              ),
+                              child: Icon(
+                                Icons.share_outlined,
+                                size: 20,
+                                color: colors.mutedText,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'In Google Phone, open a recorded call, tap '
+                                'Share, and pick Lead Tracker. Or pick an '
+                                'audio file from your phone.',
+                                style: context.text.body,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.tonalIcon(
+                          onPressed: () => pickAudioAndImport(context, ref),
+                          icon: const Icon(Icons.folder_open_outlined),
+                          label: const Text('Pick an audio file'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
     );
   }
@@ -91,43 +175,79 @@ class _SharedItemCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final failed = item.isFailed;
+    final colors = context.colors;
+    final accent = failed ? colors.danger : colors.primary;
     final details = [
       'Shared ${formatDateTime(item.receivedAt)}',
-      if (item.sizeBytes != null) _formatSize(item.sizeBytes!),
+      if (item.sizeBytes != null) formatFileSize(item.sizeBytes!),
       if (item.mimeType != null) item.mimeType!,
     ].join(' · ');
 
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  failed ? Icons.error_outline : Icons.audio_file_outlined,
-                  color: failed
-                      ? context.colors.danger
-                      : context.colors.primary,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    failed ? Icons.error_outline : Icons.audio_file_outlined,
+                    color: accent,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    item.displayName ?? 'Shared recording',
-                    style: context.text.label,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.displayName ?? 'Shared recording',
+                        style: context.text.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        details,
+                        style: context.text.caption,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(details, style: context.text.caption),
             if (failed) ...[
-              const SizedBox(height: 6),
-              Text(
-                item.error!,
-                style: context.text.body.copyWith(color: context.colors.danger),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.danger.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.lock_clock_outlined, color: colors.danger),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        item.error!,
+                        style: context.text.body.copyWith(color: colors.danger),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
             if (kDebugMode && item.cachePath != null) ...[
@@ -139,18 +259,27 @@ class _SharedItemCard extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: failed ? colors.danger : colors.mutedText,
+                  ),
                   onPressed: () => _discard(context, ref),
                   child: Text(failed ? 'Dismiss' : 'Discard'),
                 ),
                 if (!failed) ...[
                   const SizedBox(width: 8),
-                  FilledButton(
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     onPressed: () => context.router.push(
                       RecordingImportRoute(
                         recording: PendingRecording.fromShare(item),
                       ),
                     ),
-                    child: const Text('Save to a lead'),
+                    icon: const Icon(Icons.bookmark_add_outlined, size: 20),
+                    label: const Text('Save to a lead'),
                   ),
                 ],
               ],
@@ -181,12 +310,5 @@ class _SharedItemCard extends ConsumerWidget {
     } on AppException catch (e) {
       e.message.showSnackBar();
     }
-  }
-
-  static String _formatSize(int bytes) {
-    if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(0)} KB';
-    }
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 }

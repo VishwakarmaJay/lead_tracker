@@ -68,10 +68,17 @@ class ImportReview extends ImportState {
 }
 
 class ImportDone extends ImportState {
-  const ImportDone({required this.imported, required this.skipped});
+  const ImportDone({
+    required this.imported,
+    required this.skipped,
+    this.skippedBy = const {},
+  });
 
   final int imported;
   final int skipped;
+
+  /// Why rows were left out, e.g. {fileDuplicate: 1, invalid: 1}.
+  final Map<RowOutcome, int> skippedBy;
 }
 
 /// Runs the XLSX/CSV import. Nothing is written until [confirmImport], which
@@ -233,6 +240,7 @@ class ImportFlow extends _$ImportFlow {
         state = ImportDone(
           imported: drafts.length,
           skipped: current.preview.candidates.length - drafts.length,
+          skippedBy: current.preview.skippedByOutcome(current.options),
         );
       }
     } on AppException catch (e) {

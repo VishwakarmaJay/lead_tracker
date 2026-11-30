@@ -4,8 +4,10 @@ import 'package:lead_tracker/core/extension/context.dart';
 import 'package:lead_tracker/src/imports/data/column_mapping.dart';
 import 'package:lead_tracker/src/imports/data/spreadsheet.dart';
 import 'package:lead_tracker/src/imports/providers/import_flow_provider.dart';
+import 'package:lead_tracker/src/imports/ui/components/import_file_card.dart';
+import 'package:lead_tracker/src/shared/components/app_section.dart';
 
-/// Pick the sheet (XLSX) and which column fills each lead field.
+/// Step 2: pick the sheet (XLSX) and which column fills each lead field.
 class ImportMappingSection extends ConsumerWidget {
   const ImportMappingSection({required this.step, super.key});
 
@@ -16,30 +18,35 @@ class ImportMappingSection extends ConsumerWidget {
     final flow = ref.read(importFlowProvider.notifier);
     final sheet = step.sheet;
     final sheets = step.workbook.sheets;
+    final colors = context.colors;
+    final rows = sheet.rows.length;
 
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
-              Text(step.fileName, style: context.text.subtitle),
-              const SizedBox(height: 4),
-              Text(
-                '${sheet.rows.length} rows with data',
-                style: context.text.bodyMuted,
+              ImportFileCard(
+                title: 'Match columns',
+                step: 2,
+                fileName: step.fileName,
+                details: '$rows ${rows == 1 ? 'row' : 'rows'} with data',
               ),
               if (sheets.length > 1) ...[
                 const SizedBox(height: 16),
+                const _FieldLabel(label: 'Sheet'),
+                const SizedBox(height: 6),
                 DropdownButtonFormField<int>(
                   initialValue: step.sheetIndex,
-                  decoration: const InputDecoration(labelText: 'Sheet'),
+                  isExpanded: true,
                   items: [
                     for (var i = 0; i < sheets.length; i++)
                       DropdownMenuItem(
                         value: i,
                         child: Text(
                           '${sheets[i].name} (${sheets[i].rows.length} rows)',
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                   ],
@@ -50,21 +57,24 @@ class ImportMappingSection extends ConsumerWidget {
                   },
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               if (sheet.isEmpty)
-                Text(
-                  'This sheet has no data rows. Choose another sheet or file.',
-                  style: context.text.body.copyWith(
-                    color: context.colors.warning,
-                  ),
+                _Tip(
+                  icon: Icons.warning_amber_rounded,
+                  color: colors.warning,
+                  text:
+                      'This sheet has no data rows. Choose another sheet or '
+                      'file.',
                 )
               else ...[
-                Text(
-                  'Match each field to a column in your file. We guessed '
-                  'from the column names — check them.',
-                  style: context.text.bodyMuted,
+                _Tip(
+                  icon: Icons.auto_fix_high_outlined,
+                  color: colors.primary,
+                  text:
+                      'Match each field to a column in your file. We guessed '
+                      'from the column names — check them before importing.',
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 for (final field in LeadField.values)
                   _FieldMapping(
                     // Keyed by the column too: picking a column used by another field
@@ -81,17 +91,86 @@ class ImportMappingSection extends ConsumerWidget {
             ],
           ),
         ),
-        _BottomBar(
+        ImportBottomBar(
           hint: step.mapping.isComplete
-              ? null
+              ? 'Nothing is saved until you confirm on the next step.'
               : 'Choose the Name and Phone columns to continue.',
           child: FilledButton(
+            style: importPrimaryButtonStyle(),
             onPressed: step.mapping.isComplete && !sheet.isEmpty
                 ? flow.review
                 : null,
-            child: const Text('Check rows'),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Check rows'),
+                SizedBox(width: 8),
+                Icon(Icons.arrow_forward, size: 20),
+              ],
+            ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _Tip extends StatelessWidget {
+  const _Tip({required this.icon, required this.color, required this.text});
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: context.text.body)),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Name *" on the left, a status ("Matched" / "Optional" / "Required") on
+/// the right.
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({required this.label, this.required = false, this.status});
+
+  final String label;
+  final bool required;
+  final Widget? status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: label,
+              style: context.text.label,
+              children: [
+                if (required)
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(color: context.colors.danger),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        ?status,
       ],
     );
   }
@@ -113,6 +192,7 @@ class _FieldMapping extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final samples = column == null
         ? const <String>[]
         : sheet.rows
@@ -121,72 +201,82 @@ class _FieldMapping extends StatelessWidget {
               .take(3)
               .toList();
 
+    final Widget status;
+    if (column != null) {
+      status = AppTag(
+        'Matched',
+        color: colors.primary,
+        icon: Icons.check_circle_outline,
+      );
+    } else if (field.required) {
+      status = AppTag('Required', color: colors.danger);
+    } else {
+      status = Text('Optional', style: context.text.caption);
+    }
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DropdownButtonFormField<int?>(
-            initialValue: column,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: field.required ? '${field.label} *' : field.label,
+          _FieldLabel(
+            label: field.label,
+            required: field.required,
+            status: status,
+          ),
+          const SizedBox(height: 6),
+          Semantics(
+            // Read out with the dropdown, since the label is above it.
+            label: '${field.label} column',
+            child: DropdownButtonFormField<int?>(
+              initialValue: column,
+              isExpanded: true,
+              items: [
+                const DropdownMenuItem<int?>(
+                  child: Text('— Not in this file —'),
+                ),
+                for (var i = 0; i < sheet.headers.length; i++)
+                  DropdownMenuItem<int?>(
+                    value: i,
+                    child: Text(
+                      sheet.headers[i],
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: onChanged,
             ),
-            items: [
-              const DropdownMenuItem<int?>(child: Text('— Not in this file —')),
-              for (var i = 0; i < sheet.headers.length; i++)
-                DropdownMenuItem<int?>(
-                  value: i,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Row(
+              children: [
+                Icon(
+                  samples.isNotEmpty
+                      ? Icons.visibility_outlined
+                      : Icons.info_outline,
+                  size: 14,
+                  color: colors.mutedText,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
                   child: Text(
-                    sheet.headers[i],
+                    samples.isNotEmpty
+                        ? 'Sample: ${samples.join(' · ')}'
+                        : column == null
+                        ? 'Will be left empty'
+                        : 'This column is empty',
+                    style: context.text.caption.copyWith(
+                      fontStyle: samples.isEmpty ? FontStyle.italic : null,
+                    ),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-            ],
-            onChanged: onChanged,
-          ),
-          if (samples.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, left: 4),
-              child: Text(
-                'e.g. ${samples.join(' · ')}',
-                style: context.text.caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.child, this.hint});
-
-  final Widget child;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      elevation: 3,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (hint != null) ...[
-                Text(hint!, style: context.text.caption),
-                const SizedBox(height: 8),
               ],
-              child,
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

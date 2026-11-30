@@ -6,8 +6,8 @@ Follow-ups for leads, with optional local reminders.
 
 ## Screens
 
-- **Follow-ups tab** (`FollowUpsRoute`, `ui/follow_ups_page.dart`) — tabs **Overdue · Today · Upcoming · Done** with counts; opens on Overdue when something is overdue. Row: tap to edit (pending) or open the lead (done); circle to mark done; menu: Edit, Snooze 1 day, Open lead, Cancel follow-up (confirmed). **Add** → lead picker → sheet.
-- **Follow-up sheet** (`ui/components/follow_up_sheet.dart`, public `showFollowUpSheet`) — what to do (defaults to "Follow up with <lead>"), quick dates (Tomorrow / In 3 days / Next week, all 10:00), date + time picker (a past time is allowed and shows as overdue), note.
+- **Follow-ups tab** (`FollowUpsRoute`, `ui/follow_ups_page.dart`) — `AppTabHeader`; chips **Overdue · Today · Upcoming · Done** with count badges (Overdue red when > 0); opens on Overdue when something is overdue. Sections: "Attention required" (red), "Today's schedule", Upcoming grouped by day ("Tomorrow", dates), "Done and cancelled". Each is a `FollowUpCard` (`ui/components/follow_up_card.dart`): done button, title, lead · time (red when overdue), note box, **Snooze 1d** and **Call <first name>** (`FollowUpList.callLead` → dialer, then "Log call" on return); menu: Edit, Open lead, Cancel follow-up (confirmed). Tap edits (pending) or opens the lead (done). **New follow-up** → lead picker → sheet.
+- **Follow-up sheet** (`ui/components/follow_up_sheet.dart`, public `showFollowUpSheet`) — headed sections: What to do (defaults to "Follow up with <lead>"), Quick timeframe chips (Tomorrow / In 3 days / Next week, all 10:00; the matching one shows selected), Scheduled date & time (tap to pick; "in 24 h" hint, or a warning when past — still allowed, shows as overdue), Note; full-width **Save**.
 - Elsewhere: lead detail **Follow-up** button and a "Follow-ups" card listing the lead's pending ones; the Log call sheet's **Follow up** chips; a badge on the Follow-ups tab with overdue + due-today.
 
 ## Reminders (`services/follow_up_service.dart`)
@@ -20,7 +20,7 @@ Follow-ups for leads, with optional local reminders.
 
 ## Providers
 
-- `followUpListProvider` (`FollowUpList`) → `FollowUpOverview(groups, done)`; `complete`, `cancel`, `reschedule`.
+- `followUpListProvider` (`FollowUpList`) → `FollowUpOverview(groups, done)`; `complete`, `cancel`, `reschedule`, `callLead(leadId)`.
 - `followUpBadgeCountProvider` — overdue + today.
 - `leadFollowUpsProvider(leadId)` (`LeadFollowUps`) — one lead's pending; `complete`.
 - `followUpEditorProvider` — `save(...)` create or edit.
@@ -31,7 +31,7 @@ Follow-ups for leads, with optional local reminders.
 
 - `ui/components/follow_up_sheet.dart` — `showFollowUpSheet`.
 - `ui/components/follow_up_tile.dart` — `FollowUpTile`, `FollowUpMenuAction`, `snoozedDueAt`.
-- `ui/components/follow_up_dates.dart` — `QuickFollowUp`.
+- `ui/components/follow_up_dates.dart` — `QuickFollowUp`, `describeDueIn`.
 
 ## Data
 

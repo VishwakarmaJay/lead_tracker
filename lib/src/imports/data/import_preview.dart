@@ -90,6 +90,18 @@ class ImportPreview {
         RowOutcome.fileDuplicate || RowOutcome.invalid => false,
       };
 
+  /// How many rows each outcome leaves out with these [options] (outcomes
+  /// with none are omitted). Blank rows aren't candidates and aren't counted.
+  Map<RowOutcome, int> skippedByOutcome(ImportOptions options) {
+    final counts = <RowOutcome, int>{};
+    for (final candidate in candidates) {
+      if (!isIncluded(candidate, options)) {
+        counts.update(candidate.outcome, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    return counts;
+  }
+
   List<LeadDraft> draftsToImport(ImportOptions options) => [
     for (final candidate in candidates)
       if (isIncluded(candidate, options)) candidate.draft,

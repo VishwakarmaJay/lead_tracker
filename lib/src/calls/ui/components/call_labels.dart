@@ -40,4 +40,32 @@ extension CallDispositionLabel on CallDisposition {
     CallDisposition.wrongNumber => 'Wrong number',
     CallDisposition.other => 'Other',
   };
+
+  /// Tag colour: warm colours for interest, blue for a plain conversation,
+  /// red for a dead end, grey when nobody picked up.
+  Color color(BuildContext context) => switch (this) {
+    CallDisposition.interested => context.colors.hot,
+    CallDisposition.followUp => context.colors.warning,
+    CallDisposition.connected => context.colors.cold,
+    CallDisposition.notInterested ||
+    CallDisposition.wrongNumber => context.colors.danger,
+    CallDisposition.noAnswer ||
+    CallDisposition.busy ||
+    CallDisposition.other => context.colors.mutedText,
+  };
+}
+
+/// What a call row shows as its outcome: the chosen disposition, else the
+/// call type ("Missed").
+extension CallOutcome on CallLog {
+  String get outcomeLabel => disposition?.label ?? callType.label;
+
+  Color outcomeColor(BuildContext context) =>
+      disposition?.color(context) ?? callType.color(context);
+
+  /// Nobody talked: missed, rejected, or logged as no answer.
+  bool get unanswered =>
+      callType == CallType.missed ||
+      callType == CallType.rejected ||
+      disposition == CallDisposition.noAnswer;
 }

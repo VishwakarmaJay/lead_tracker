@@ -11,6 +11,7 @@ import 'package:lead_tracker/src/leads/ui/components/lead_filter_bar.dart';
 import 'package:lead_tracker/src/leads/ui/components/lead_tile.dart';
 import 'package:lead_tracker/src/routes/app_router.gr.dart';
 import 'package:lead_tracker/src/shared/components/app_empty_widget.dart';
+import 'package:lead_tracker/src/shared/components/app_section.dart';
 import 'package:lead_tracker/src/shared/components/app_tab_header.dart';
 
 @RoutePage()
@@ -151,28 +152,8 @@ class _CountStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final noun = count == 1 ? 'lead' : 'leads';
     final text = filtered ? '$count matching $noun' : '$count $noun';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: context.colors.primary.withValues(alpha: 0.04),
-        border: Border.symmetric(
-          horizontal: BorderSide(color: context.colors.border),
-        ),
-      ),
-      child: Semantics(
-        liveRegion: true,
-        label: text,
-        excludeSemantics: true,
-        child: Text(
-          text.toUpperCase(),
-          style: context.text.caption.copyWith(
-            letterSpacing: 1,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
+    // Announced when the count changes as the user types or filters.
+    return Semantics(liveRegion: true, child: AppSectionStrip(label: text));
   }
 }
 
