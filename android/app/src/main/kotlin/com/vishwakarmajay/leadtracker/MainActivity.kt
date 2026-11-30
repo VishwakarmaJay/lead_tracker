@@ -6,9 +6,13 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
+    private var documents: DocumentBridge? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        ShareBridge(applicationContext).attach(flutterEngine.dartExecutor.binaryMessenger)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        ShareBridge(applicationContext).attach(messenger)
+        documents = DocumentBridge(this).also { it.attach(messenger) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,5 +32,15 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         ShareIntake.handle(applicationContext, intent)
+    }
+
+    @Deprecated("Needed for ACTION_CREATE_DOCUMENT from a FlutterActivity")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (documents?.onActivityResult(requestCode, resultCode, data) == true) {
+            return
+        }
+        // Plugins (file_picker) receive their results through here.
+        super.onActivityResult(requestCode, resultCode, data)
     }
 }

@@ -9,8 +9,9 @@ import 'package:lead_tracker/src/shared/components/app_error.dart';
 import 'package:lead_tracker/src/shared/components/app_loader.dart';
 import 'package:lead_tracker/src/splash/providers/startup_provider.dart';
 
-/// Waits for [startupProvider], then opens the home tabs (and the shared
-/// files screen on top if the app was launched by a share).
+/// Waits for [startupProvider], then opens the home tabs — with the lead on
+/// top if a reminder launched the app, or the shared recordings if any are
+/// waiting.
 @RoutePage()
 class SplashPage extends ConsumerWidget {
   const SplashPage({super.key});
@@ -18,11 +19,15 @@ class SplashPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(startupProvider, (_, next) {
-      if (next is AsyncData) {
+      if (next case AsyncData(:final value)) {
+        final openLeadId = value.openLeadId;
         final hasShares = ref.read(sharedInboxProvider).isNotEmpty;
         context.router.replaceAll([
           const HomeRoute(),
-          if (hasShares) const SharedInboxRoute(),
+          if (openLeadId != null)
+            LeadDetailRoute(leadId: openLeadId)
+          else if (hasShares)
+            const SharedInboxRoute(),
         ]);
       }
     });

@@ -19,3 +19,8 @@ Future<Database> appDatabase(Ref ref) async {
   ref.onDispose(db.close);
   return db;
 }
+
+/// The SQLite factory, for code that opens other database files (checking a
+/// backup). Overridden with the FFI factory in tests.
+@Riverpod(keepAlive: true)
+DatabaseFactory sqliteFactory(Ref ref) => databaseFactory;

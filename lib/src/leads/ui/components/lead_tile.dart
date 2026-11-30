@@ -28,28 +28,28 @@ class LeadTile extends ConsumerWidget {
       ),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Row(
+        // Wraps onto a second line with large text instead of overflowing.
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             LabelPill(text: lead.status.label),
-            const SizedBox(width: 8),
-            if (lead.phoneNormalized == null) ...[
+            if (lead.phoneNormalized == null)
               Tooltip(
                 message: 'Phone number not recognised',
                 child: Icon(
                   Icons.warning_amber_rounded,
                   size: 16,
                   color: context.colors.warning,
+                  semanticLabel: 'Phone number not recognised',
                 ),
               ),
-              const SizedBox(width: 4),
-            ],
-            Expanded(
-              child: Text(
-                subtitle,
-                style: context.text.caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            Text(
+              subtitle,
+              style: context.text.caption,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

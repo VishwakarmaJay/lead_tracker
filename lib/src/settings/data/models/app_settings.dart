@@ -7,7 +7,11 @@ enum AppSettingKey {
   lastCallHistorySyncAt('last_call_history_sync_at'),
   callHistorySyncEnabled('call_history_sync_enabled'),
   notificationEnabled('notification_enabled'),
-  themeMode('theme_mode');
+  themeMode('theme_mode'),
+
+  /// UTC ms of the last backup the user saved (Milestone 7). A new key in the
+  /// key/value table — no schema change.
+  lastBackupAt('last_backup_at');
 
   const AppSettingKey(this.key);
 
@@ -25,6 +29,7 @@ class AppSettings {
     this.notificationEnabled = false,
     this.themeMode = ThemeMode.system,
     this.lastCallHistorySyncAt,
+    this.lastBackupAt,
   });
 
   factory AppSettings.fromRaw(Map<String, String?> raw) {
@@ -41,9 +46,13 @@ class AppSettings {
           _ => fallback,
         };
 
-    final lastSync = int.tryParse(
-      raw[AppSettingKey.lastCallHistorySyncAt.key] ?? '',
-    );
+    DateTime? time(AppSettingKey key) {
+      final millis = int.tryParse(raw[key.key] ?? '');
+      return millis == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
+    }
+
     return AppSettings(
       defaultRegion: text(AppSettingKey.defaultRegion, defaults.defaultRegion),
       defaultCountryCallingCode: text(
@@ -62,9 +71,8 @@ class AppSettings {
         (mode) => mode.name == raw[AppSettingKey.themeMode.key],
         orElse: () => defaults.themeMode,
       ),
-      lastCallHistorySyncAt: lastSync == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(lastSync, isUtc: true),
+      lastCallHistorySyncAt: time(AppSettingKey.lastCallHistorySyncAt),
+      lastBackupAt: time(AppSettingKey.lastBackupAt),
     );
   }
 
@@ -74,15 +82,21 @@ class AppSettings {
   final bool notificationEnabled;
   final ThemeMode themeMode;
   final DateTime? lastCallHistorySyncAt;
+  final DateTime? lastBackupAt;
 
-  AppSettings copyWith({ThemeMode? themeMode}) {
+  AppSettings copyWith({
+    ThemeMode? themeMode,
+    bool? notificationEnabled,
+    DateTime? lastBackupAt,
+  }) {
     return AppSettings(
       defaultRegion: defaultRegion,
       defaultCountryCallingCode: defaultCountryCallingCode,
       callHistorySyncEnabled: callHistorySyncEnabled,
-      notificationEnabled: notificationEnabled,
+      notificationEnabled: notificationEnabled ?? this.notificationEnabled,
       themeMode: themeMode ?? this.themeMode,
       lastCallHistorySyncAt: lastCallHistorySyncAt,
+      lastBackupAt: lastBackupAt ?? this.lastBackupAt,
     );
   }
 }

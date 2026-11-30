@@ -20,6 +20,59 @@ class FollowUpRepository {
       'SELECT f.* FROM follow_ups f JOIN leads l ON l.id = f.lead_id '
       'WHERE l.deleted_at IS NULL';
 
+  static const _withLeadSelect =
+      'SELECT f.*, l.name AS lead_name, l.deleted_at AS lead_deleted_at '
+      'FROM follow_ups f JOIN leads l ON l.id = f.lead_id';
+
+  static FollowUpWithLead _withLead(Map<String, Object?> row) =>
+      FollowUpWithLead(
+        followUp: FollowUp.fromMap(row),
+        leadName: row['lead_name']! as String,
+        leadDeleted: row['lead_deleted_at'] != null,
+      );
+
+  /// Pending follow-ups of active leads with the lead's name, soonest first.
+  Future<List<FollowUpWithLead>> listPendingWithLeads() {
+    return Future(() async {
+      final rows = await _db.rawQuery(
+        '$_withLeadSelect WHERE l.deleted_at IS NULL AND f.status = ? '
+        'ORDER BY f.due_at ASC, f.id ASC',
+        [FollowUpStatus.pending.dbValue],
+      );
+      return rows.map(_withLead).toList();
+    }).guard();
+  }
+
+  /// Completed and cancelled follow-ups of active leads, most recent first.
+  Future<List<FollowUpWithLead>> listClosedWithLeads({int limit = 100}) {
+    return Future(() async {
+      final rows = await _db.rawQuery(
+        '$_withLeadSelect WHERE l.deleted_at IS NULL AND f.status != ? '
+        'ORDER BY f.updated_at DESC, f.id DESC LIMIT ?',
+        [FollowUpStatus.pending.dbValue, limit],
+      );
+      return rows.map(_withLead).toList();
+    }).guard();
+  }
+
+  /// One follow-up with its lead (including a soft-deleted lead).
+  Future<FollowUpWithLead?> getWithLead(int id) {
+    return Future(() async {
+      final rows = await _db.rawQuery(
+        '$_withLeadSelect WHERE f.id = ? LIMIT 1',
+        [id],
+      );
+      return rows.isEmpty ? null : _withLead(rows.first);
+    }).guard();
+  }
+
+  /// Forgets every scheduled-notification id (before re-scheduling all).
+  Future<void> clearAllNotificationIds() {
+    return _db.update('follow_ups', {
+      'notification_id': null,
+    }, where: 'notification_id IS NOT NULL').guard();
+  }
+
   Future<int> createFollowUp(FollowUpDraft draft) {
     final now = _now().toDb();
     return _db.insert('follow_ups', {

@@ -73,9 +73,10 @@ dependencies:
   url_launcher: 6.3.2              # (hedged) — added in Milestone 2
   just_audio: ^0.10.6              # Milestone 4
   crypto: ^3.0.8                   # Milestone 4
+  archive: ^3.6.1                  # Milestone 7 — backup zips; pinned to 3.x by excel
 
   flutter_local_notifications: 19.5.0   # (hedged)
-  timezone: any
+  timezone: ^0.10.1                # Milestone 6 — only its built-in UTC location is used
 
   shorebird_code_push: 1.1.5       # (hedged)
   restart_app: 1.8.3               # (hedged, needs RestartMode.process)
@@ -101,9 +102,14 @@ Notes:
 - `file_picker`, `flutter_local_notifications`, and `shorebird_code_push` change
   APIs between majors. Read the installed version's README/changelog before
   writing code.
-- `flutter_local_notifications` needs the device's local time zone name to
-  schedule with `timezone`. Check its current docs for the recommended way
-  (commonly the `flutter_timezone` package) when building Milestone 6.
+- Reminders are one-off and fire at an exact instant, so they are scheduled
+  with `timezone`'s built-in **UTC** location — no time-zone database and no
+  `flutter_timezone` plugin. (Repeating "every day at 9" reminders would need
+  the device's zone; the app has none.)
+- `flutter_local_notifications` 19.x needs core-library desugaring
+  (`isCoreLibraryDesugaringEnabled` + `desugar_jdk_libs` in
+  `android/app/build.gradle.kts`) and its scheduled-notification receivers in
+  the manifest.
 - `restart_app` must support `RestartMode.process` (1.8.x does). The default mode
   only recreates the activity and Shorebird would not load the patch.
 - `flutter_gen_runner` (hedged uses it for typed asset refs) is **optional**. Add it

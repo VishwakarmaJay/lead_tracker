@@ -50,16 +50,47 @@ class LeadAvatar extends StatelessWidget {
     final initial = lead.name.trim().isEmpty
         ? '?'
         : lead.name.trim().characters.first.toUpperCase();
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.15),
-        border: Border.all(color: color, width: 2),
+    final rated = lead.temperature != LeadTemperature.unrated;
+    // Temperature is shown by an icon as well as the ring colour, and read
+    // out by screen readers — colour alone isn't enough.
+    return Semantics(
+      label: rated ? '${lead.temperature.label} lead' : 'Unrated lead',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Stack(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: 0.15),
+                border: Border.all(color: color, width: 2),
+              ),
+              child: Text(
+                initial,
+                style: context.text.label.copyWith(color: color),
+              ),
+            ),
+            if (rated)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(1.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: context.colors.surface,
+                  ),
+                  child: Icon(lead.temperature.icon, size: 14, color: color),
+                ),
+              ),
+          ],
+        ),
       ),
-      child: Text(initial, style: context.text.label.copyWith(color: color)),
     );
   }
 }
@@ -88,7 +119,14 @@ class LabelPill extends StatelessWidget {
             Icon(icon, size: 14, color: tint),
             const SizedBox(width: 4),
           ],
-          Text(text, style: context.text.caption.copyWith(color: tint)),
+          // Shrinks instead of overflowing with large text sizes.
+          Flexible(
+            child: Text(
+              text,
+              style: context.text.caption.copyWith(color: tint),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

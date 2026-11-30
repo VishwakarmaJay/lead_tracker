@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:lead_tracker/src/calls/data/call_log_repository.dart';
 import 'package:lead_tracker/src/calls/data/models/call_log.dart';
+import 'package:lead_tracker/src/follow_ups/data/models/follow_up.dart';
+import 'package:lead_tracker/src/follow_ups/providers/follow_up_providers.dart';
+import 'package:lead_tracker/src/follow_ups/services/follow_up_service.dart';
 import 'package:lead_tracker/src/leads/data/lead_repository.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/providers/lead_refresh.dart';
@@ -19,6 +22,7 @@ class CallLogInput {
     this.disposition,
     this.summary,
     this.newTemperature,
+    this.followUpAt,
   });
 
   final int leadId;
@@ -32,6 +36,9 @@ class CallLogInput {
 
   /// Optional: also update the lead's temperature.
   final LeadTemperature? newTemperature;
+
+  /// Optional: also schedule a follow-up titled "Follow up with" the lead.
+  final DateTime? followUpAt;
 }
 
 /// Saves a manual call log (and optionally the lead's temperature).
@@ -85,6 +92,21 @@ class CallLogEditor extends _$CallLogEditor {
           temperature != null &&
           temperature != lead.temperature) {
         await leads.updateLead(lead.copyWith(temperature: temperature));
+      }
+
+      final followUpAt = input.followUpAt;
+      if (followUpAt != null) {
+        await ref
+            .read(followUpServiceProvider)
+            .create(
+              FollowUpDraft(
+                leadId: input.leadId,
+                title: 'Follow up with ${lead?.name ?? 'lead'}',
+                dueAt: followUpAt,
+                note: cleanSummary,
+              ),
+            );
+        ref.refreshFollowUpViews(leadId: input.leadId);
       }
 
       ref.refreshLeadViews(leadId: input.leadId);

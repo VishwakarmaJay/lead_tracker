@@ -15,7 +15,7 @@
 
 ## Public for other features
 
-- `ui/components/log_call_sheet.dart` — `showLogCallSheet(context, leadId:, leadName:, currentTemperature:, existing:, calledAt:)` → `bool` saved.
+- `ui/components/log_call_sheet.dart` — `showLogCallSheet(context, leadId:, leadName:, currentTemperature:, existing:, calledAt:)` → `bool` saved. New calls can also add a follow-up (No / Tomorrow / In 3 days / Next week) — `CallLogInput.followUpAt`, created through the follow-up service with the summary as its note.
 - `ui/components/call_log_tile.dart` — `CallLogTile`.
 - `ui/components/call_labels.dart` — `callType.label/icon/color`, `disposition.label`.
 

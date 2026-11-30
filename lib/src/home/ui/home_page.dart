@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lead_tracker/src/calls/providers/pending_call_provider.dart';
 import 'package:lead_tracker/src/calls/ui/components/log_call_sheet.dart';
+import 'package:lead_tracker/src/dashboard/providers/dashboard_provider.dart';
+import 'package:lead_tracker/src/follow_ups/providers/follow_up_providers.dart';
 import 'package:lead_tracker/src/recordings/providers/shared_inbox_provider.dart';
 import 'package:lead_tracker/src/routes/app_router.gr.dart';
 import 'package:lead_tracker/src/update/ui/components/patch_banner.dart';
@@ -22,6 +24,8 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+  static const _followUpsTab = 3;
+
   static const _destinations = [
     NavigationDestination(
       icon: Icon(Icons.dashboard_outlined),
@@ -57,7 +61,13 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onHide: () => ref.read(pendingCallTrackerProvider.notifier).markLeftApp(),
-      onResume: _offerToLogCall,
+      onResume: () {
+        // Overdue / Today depend on the clock; re-sort when coming back.
+        ref
+          ..invalidate(followUpListProvider)
+          ..invalidate(dashboardProvider);
+        _offerToLogCall();
+      },
     );
   }
 
@@ -93,6 +103,26 @@ class _HomePageState extends ConsumerState<HomePage> {
       }
     });
 
+    final dueCount = ref.watch(followUpBadgeCountProvider);
+    final destinations = [
+      for (final (index, destination) in _destinations.indexed)
+        if (index == _followUpsTab && dueCount > 0)
+          NavigationDestination(
+            icon: Badge(
+              label: Text('$dueCount'),
+              child: const Icon(Icons.event_outlined),
+            ),
+            selectedIcon: Badge(
+              label: Text('$dueCount'),
+              child: const Icon(Icons.event),
+            ),
+            label: destination.label,
+            tooltip: '$dueCount follow-ups overdue or due today',
+          )
+        else
+          destination,
+    ];
+
     return AutoTabsRouter(
       routes: const [
         DashboardRoute(),
@@ -112,7 +142,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               NavigationBar(
                 selectedIndex: tabsRouter.activeIndex,
                 onDestinationSelected: tabsRouter.setActiveIndex,
-                destinations: _destinations,
+                destinations: destinations,
               ),
             ],
           ),

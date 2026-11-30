@@ -154,6 +154,14 @@ Use `url_launcher` with `tel:` to open the default dialer. Do not use direct-cal
 
 Request Android notification permission only when the user enables follow-up reminders. Use inexact scheduling by default; do not request exact-alarm access for the MVP. Explain that battery optimisation and OS scheduling can delay notifications.
 
+As built (Milestone 6):
+
+- Manifest: `RECEIVE_BOOT_COMPLETED`, plus the plugin's `ScheduledNotificationReceiver` and `ScheduledNotificationBootReceiver` (reboot, app update). `POST_NOTIFICATIONS` comes from the plugin. No `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`.
+- `AndroidScheduleMode.inexactAllowWhileIdle`; channel "Follow-up reminders" (high importance, reminder category).
+- The permission is requested from Settings → Follow-up reminders only; if Android already allows notifications, no prompt is shown. Denied → reminders stay off with an explanation.
+- Android cancels an app's alarms when it is force-stopped or updated, so the app rebuilds every reminder from SQLite at each start.
+- realme / ColorOS battery management can delay or block background alarms. If reminders arrive late on the phone, set Lead Tracker's battery usage to "Allow background activity" — note the result in the device checklist.
+
 ## 7. Internet permission (Shorebird only)
 
 The Flutter template declares `INTERNET` only in the debug/profile manifests. Shorebird's updater needs it in release builds, so add it to `android/app/src/main/AndroidManifest.xml`:
@@ -168,6 +176,12 @@ Rules:
 - No Dart or Kotlin code in Lead Tracker may open network connections. No `http`/Dio dependency.
 - No user data (leads, notes, call logs, recordings, phone numbers) is ever sent anywhere.
 - Do not add `ACCESS_NETWORK_STATE` or connectivity packages; a failed patch check just means "no update right now".
+
+## 7a. Saving backups ("Save to…")
+
+`DocumentBridge.kt` (channel `lead_tracker/documents`, method `saveFile`) opens `ACTION_CREATE_DOCUMENT` with a suggested file name and streams the app-private backup file to the location the user picks (Storage Access Framework — Downloads, Drive, a USB drive). No storage permission is needed. Backing out returns `false`; a write failure deletes the half-written document. `MainActivity.onActivityResult` hands its own request code to the bridge and everything else to plugins (file_picker).
+
+Restore uses `file_picker` to pick the `.zip`.
 
 ## 8. Restart after patch
 

@@ -1,3 +1,5 @@
+import 'package:lead_tracker/src/follow_ups/providers/follow_up_providers.dart';
+import 'package:lead_tracker/src/follow_ups/services/follow_up_service.dart';
 import 'package:lead_tracker/src/leads/data/lead_repository.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/providers/lead_refresh.dart';
@@ -19,20 +21,23 @@ class LeadDetail extends _$LeadDetail {
   Future<void> setTemperature(LeadTemperature temperature) =>
       _save((lead) => lead.copyWith(temperature: temperature));
 
-  /// Soft delete; calls, follow-ups, and recordings are kept.
+  /// Soft delete; calls, follow-ups, and recordings are kept. The lead's
+  /// follow-up reminders stop (and come back on restore).
   Future<void> delete() async {
     await ref.read(leadRepositoryProvider).deleteLead(leadId);
-    _refresh();
+    await _refresh();
   }
 
   Future<void> restore() async {
     await ref.read(leadRepositoryProvider).restoreLead(leadId);
-    _refresh();
+    await _refresh();
   }
 
-  void _refresh() {
+  Future<void> _refresh() async {
+    await ref.read(followUpServiceProvider).resyncAll();
     ref
       ..refreshLeadViews(leadId: leadId, skipDetail: true)
+      ..refreshFollowUpViews(leadId: leadId)
       ..invalidateSelf();
   }
 

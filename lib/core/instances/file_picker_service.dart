@@ -76,6 +76,17 @@ class PickedAudio {
 }
 
 extension FilePickerAudio on FilePickerService {
+  /// Lets the user pick a backup `.zip`. Returns the picker's temporary copy
+  /// (streamed by the restore; not read into memory). Call
+  /// [clearTemporaryFiles] when done with it.
+  Future<String?> pickBackupZip() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['zip'],
+    );
+    return result?.files.singleOrNull?.path;
+  }
+
   /// Lets the user pick one audio file (fallback when sharing from Google
   /// Phone doesn't work). Not read into memory: the import streams it from
   /// [PickedAudio.path]. Call [clearTemporaryFiles] when done with it.

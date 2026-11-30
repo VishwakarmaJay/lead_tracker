@@ -19,6 +19,7 @@
 | `SharedInboxRoute` | `/shared-inbox` | `src/recordings/ui/shared_inbox_page.dart` |
 | `RecordingImportRoute(recording, initialLeadId?)` | `/recording-import` | `src/recordings/ui/recording_import_page.dart` |
 | `RecordingPlayerRoute(recordingId)` | `/recordings/:id` | `src/recordings/ui/recording_player_page.dart` |
+| `BackupRoute` | `/backup` | `src/backup/ui/backup_page.dart` |
 
 No guards — there is no login. Adding a page: `@RoutePage()` → register here → run codegen.
 

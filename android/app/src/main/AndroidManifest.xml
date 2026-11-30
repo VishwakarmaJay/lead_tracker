@@ -4,6 +4,13 @@
          See docs/ANDROID_INTEGRATIONS.md §7. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Follow-up reminders (flutter_local_notifications). POST_NOTIFICATIONS
+         comes from the plugin and is only requested when the user turns
+         reminders on. BOOT_COMPLETED lets the plugin re-create reminders
+         after a reboot. Reminders are inexact: no SCHEDULE_EXACT_ALARM /
+         USE_EXACT_ALARM. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:label="Lead Tracker"
         android:name="${applicationName}"
@@ -47,6 +54,21 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Shows scheduled follow-up reminders and restores them after a
+             reboot or app update. -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

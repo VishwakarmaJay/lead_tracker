@@ -37,5 +37,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: SharedInboxRoute.page, path: '/shared-inbox'),
     AutoRoute(page: RecordingImportRoute.page, path: '/recording-import'),
     AutoRoute(page: RecordingPlayerRoute.page, path: '/recordings/:id'),
+    AutoRoute(page: BackupRoute.page, path: '/backup'),
   ];
 }

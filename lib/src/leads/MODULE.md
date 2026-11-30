@@ -19,7 +19,7 @@ Sections: `ui/sections/lead_{header,actions,info,timeline}_section.dart`.
 - `leadDetailProvider(leadId)` (`LeadDetail`) — `setStatus`, `setTemperature` (optimistic), `delete`, `restore`.
 - `leadTimelineProvider(leadId)` (`LeadTimeline`) — `List<TimelineEntry>`: `TimelineCall` and `TimelineRecording`, newest first; a linked recording sits just above its call (`buildTimeline`). `deleteCall`.
 
-The detail screen's actions include **Add recording** (file-picker fallback → recording import with this lead chosen).
+The detail screen's actions include **Add recording** (file-picker fallback → recording import with this lead chosen) and **Follow-up** (`showFollowUpSheet`). `ui/sections/lead_follow_ups_section.dart` lists the lead's pending follow-ups (hidden when none). Deleting or restoring a lead rebuilds follow-up reminders, so a deleted lead's reminders stop.
 - `leadEditorProvider` (`LeadEditor`) — `save`, `findDuplicates`, `isPhoneRecognised`.
 - `lead_refresh.dart` — `ref.refreshLeadViews(leadId:)` after any write.
 - Validation: `validateLeadName/Phone/Email`, `leadDraftFromInput` in `providers/lead_form_provider.dart`.
@@ -27,7 +27,9 @@ The detail screen's actions include **Add recording** (file-picker fallback → 
 ## Public for other features
 
 - `ui/components/lead_picker_sheet.dart` — `showLeadPicker(context)` → `Lead?`.
-- `ui/components/lead_labels.dart` — `status.label`, `temperature.label/color/icon`, `LeadAvatar`, `LabelPill`.
+- `ui/components/lead_labels.dart` — `status.label`, `temperature.label/color/icon`, `LeadAvatar` (temperature shown by ring colour **and** an icon, read out as "Hot lead"), `LabelPill` (shrinks with large text).
+
+The lead row wraps onto two lines with large text sizes instead of overflowing (tested at 2×).
 
 ## Data
 

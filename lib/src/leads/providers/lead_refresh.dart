@@ -1,5 +1,6 @@
 import 'package:lead_tracker/src/calls/providers/lead_calls_provider.dart';
 import 'package:lead_tracker/src/calls/providers/recent_calls_provider.dart';
+import 'package:lead_tracker/src/dashboard/providers/dashboard_provider.dart';
 import 'package:lead_tracker/src/leads/providers/lead_detail_provider.dart';
 import 'package:lead_tracker/src/leads/providers/lead_list_provider.dart';
 import 'package:lead_tracker/src/leads/providers/lead_timeline_provider.dart';
@@ -19,6 +20,7 @@ extension LeadRefresh on Ref {
     invalidate(leadListProvider);
     invalidate(leadSearchProvider);
     invalidate(recentCallsProvider);
+    invalidate(dashboardProvider);
     if (leadId != null) {
       if (!skipDetail) {
         invalidate(leadDetailProvider(leadId));

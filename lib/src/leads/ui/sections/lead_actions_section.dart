@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lead_tracker/core/instances/phone_launcher.dart';
 import 'package:lead_tracker/src/calls/providers/pending_call_provider.dart';
 import 'package:lead_tracker/src/calls/ui/components/log_call_sheet.dart';
+import 'package:lead_tracker/src/follow_ups/ui/components/follow_up_sheet.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/recordings/ui/shared_inbox_page.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
@@ -63,6 +64,15 @@ class LeadActionsSection extends ConsumerWidget {
             onPressed: () => pickAudioAndImport(context, ref, leadId: lead.id),
             icon: const Icon(Icons.audio_file_outlined),
             label: const Text('Add recording'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => showFollowUpSheet(
+              context,
+              leadId: lead.id,
+              leadName: lead.name,
+            ),
+            icon: const Icon(Icons.add_alarm),
+            label: const Text('Follow-up'),
           ),
         ],
       ),

@@ -145,7 +145,7 @@ Only these (everything else auto-disposes):
 | `shareBridgeProvider`, `sharedInboxProvider` | owns the share-event subscription |
 | `busyOperationsProvider` | blocks restart during imports |
 | `pendingCallTrackerProvider` | remembers a dialled call while the app is in the background |
-| `notificationServiceProvider` | Milestone 6 |
+| `notificationServiceProvider` | the notification plugin, initialised once per launch |
 
 Data views (lists, details) are auto-dispose. After a write, call
 `ref.refreshLeadViews(leadId: …)` (`src/leads/providers/lead_refresh.dart`).
@@ -297,6 +297,24 @@ As built (Milestone 4) — details in `lib/src/recordings/MODULE.md`:
 Derived from SQLite every time: total leads, calls logged today, hot leads,
 follow-ups due today or overdue, latest five calls, next five pending
 follow-ups. No cached counters.
+
+As built (Milestone 7): `DashboardRepository.load()` also counts leads per
+status; see `lib/src/dashboard/MODULE.md`.
+
+## 10a. Backup and restore (`src/backup`)
+
+- Backup = one zip: `manifest.json`, a `VACUUM INTO` snapshot of the
+  database, and the recording files. Saved through Android's "Save to…"
+  screen (`DocumentBridge.kt`), streamed, no storage permission.
+- Restore replaces **all** data (no merge). It checks the zip first
+  (layout, no path escapes, versions, `quick_check`, tables, recording
+  checksums), saves a safety backup of the current data, stages files next to
+  the live ones, swaps by renaming (rolled back on failure), then restarts the
+  app.
+- Storage view: sizes per kind, and cleanups that only touch unreferenced
+  files, old automatic copies, and work folders.
+
+Details: `lib/src/backup/MODULE.md`.
 
 ## 11. Failure states
 

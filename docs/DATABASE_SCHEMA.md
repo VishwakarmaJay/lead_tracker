@@ -151,6 +151,9 @@ Suggested keys:
 - `call_history_sync_enabled` = `false` until the permission POC succeeds
 - `notification_enabled` = `true` or `false`
 - `theme_mode` = `system`, `light`, or `dark`
+- `last_backup_at` = UTC epoch milliseconds of the last saved backup (Milestone 7)
+
+Backups (Milestone 7) contain a `VACUUM INTO` snapshot of this database. A restore replaces the database file and the `recordings/` folder together, keeps a safety backup in `filesDir/safety_backups`, and restarts the app so the normal open/migrate path runs. Backups from a newer schema are refused.
 
 Do not store secret credentials; the app has no backend or API keys.
 

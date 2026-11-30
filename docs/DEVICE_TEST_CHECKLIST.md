@@ -89,6 +89,57 @@ Full rebuild first (`fvm flutter run`, not hot reload — new plugins). Have one
 - [ ] Start saving a long recording and open the update banner (if a patch is pending): **Restart now** is disabled until the save finishes.
 - [ ] Airplane mode on: share, save, play all work.
 
+## J. Follow-ups and reminders (Milestone 6)
+
+Full rebuild first (`fvm flutter run`, not hot reload — new plugin and manifest changes).
+
+- [ ] Follow-ups tab shows Overdue / Today / Upcoming / Done. **Add** → pick a lead → "Follow up with <lead>", tap **Tomorrow** → Save. It appears under Upcoming.
+- [ ] Add one with a time 2 minutes from now (date/time picker) and one in the past (shows "This time has passed"). The past one is under Overdue in red; the tab badge shows the count.
+- [ ] Lead detail → **Follow-up** adds one; the lead's "Follow-ups" card lists it; the circle marks it done.
+- [ ] Log a call → choose **In 3 days** under "Follow up" → a follow-up "Follow up with <lead>" appears with the call summary as its note.
+- [ ] Row menu: **Snooze 1 day** moves it; **Cancel follow-up** asks first and moves it to Done as cancelled.
+- [ ] Settings → **Follow-up reminders** on: Android asks for notification permission (Android 13+). Allow.
+- [ ] The 2-minute follow-up shows a notification (may be a few minutes late). Tap it with the app closed: Lead Tracker opens on that lead.
+- [ ] Turn reminders on, deny the permission: the switch stays off and the message says where to allow it. Follow-ups still work.
+- [ ] Allow notifications, then turn them off in Android Settings → Apps → Lead Tracker: Settings shows the warning.
+- [ ] Mark a follow-up done before its time: no notification arrives for it.
+- [ ] Delete the lead: its reminder doesn't arrive. **Undo**: it's back.
+- [ ] Force-stop the app, reopen it, wait: a pending reminder still arrives (rebuilt at start). Reboot the phone: still arrives.
+- [ ] If reminders arrive very late on the realme: Settings → Battery → Lead Tracker → allow background activity; note what changed: ______
+
+## K. Dashboard, backup, and hardening (Milestone 7)
+
+Full rebuild first (`fvm flutter run` — new Kotlin code).
+
+**Dashboard**
+- [ ] With no leads: "Welcome to Lead Tracker" with **Add lead** / **Import**.
+- [ ] With data: Leads, Hot leads, Calls today, Follow-ups due match what you see in the tabs. Tap each tile: the right tab opens (Hot leads opens Leads filtered to Hot). Tap a status chip: Leads filtered by that status.
+- [ ] Log a call / complete a follow-up elsewhere, come back: numbers updated. Pull down to refresh works.
+- [ ] Share a recording and don't save it: "1 shared recording waiting" notice opens Shared recordings.
+
+**Backup**
+- [ ] Settings → **Backup & storage** → **Back up now** → Android "Save to…" opens with `lead_tracker_backup_<date>_<time>.zip` → save to Downloads. Snack bar shows the size; "Last backup" updates (also on Settings and the dashboard notice disappears).
+- [ ] Back out of "Save to…": "Backup not saved."
+- [ ] Open the zip on a computer: `manifest.json`, `lead_tracker.db`, `recordings/…`.
+
+**Restore on a clean install** (the exit criterion)
+- [ ] Note your counts (leads, calls, follow-ups, recordings). Uninstall Lead Tracker, install it again (or install on a second phone), copy the zip back if needed.
+- [ ] Backup & storage → **Restore from a backup…** → pick the zip. The confirmation shows the backup date and counts. Restore → the app restarts by itself.
+- [ ] Everything is back: leads, calls, follow-ups, recordings play, settings (theme, reminders). Reminders still arrive.
+- [ ] Restore again on top of existing data: a "Safety copies from restores" entry appears in Storage.
+- [ ] Pick a non-backup zip or a photo: "This file is not a Lead Tracker backup." Nothing changes.
+
+**Storage**
+- [ ] Storage shows sizes for Database, Recordings, Shared recordings waiting, Safety copies, Upgrade copies, Temporary files.
+- [ ] Delete safety copies / Clear temporary files work and the sizes drop. Saved recordings are untouched.
+
+**Accessibility**
+- [ ] Android Settings → Display → Font size at maximum (and Display size large): Dashboard, Leads, a lead, Follow-ups, Backup & storage — no cut-off or striped overflow areas.
+- [ ] TalkBack on: Dashboard tiles read like "12 Leads, button"; a lead row reads its temperature ("Hot lead"); icon buttons read their names (Call, Edit, Delete…).
+
+**Release smoke test**
+- [ ] Run §E (Shorebird release → patch → **Restart now**) once more with this build, then airplane mode on: add a lead, log a call, save a recording, add a follow-up, back up — all offline.
+
 ## C. Call-log POC
 
 Follow `docs/poc/CALL_LOG_POC.md` and fill in its results table.

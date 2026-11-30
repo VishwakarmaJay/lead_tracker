@@ -101,3 +101,54 @@ class FollowUpDraft {
     'due_at': dueAt.toDb(),
   };
 }
+
+/// A follow-up with its lead's name, for lists and reminders.
+@immutable
+class FollowUpWithLead {
+  const FollowUpWithLead({
+    required this.followUp,
+    required this.leadName,
+    this.leadDeleted = false,
+  });
+
+  final FollowUp followUp;
+  final String leadName;
+  final bool leadDeleted;
+}
+
+/// Pending follow-ups split for the Follow-ups tab, relative to the current
+/// time (local day boundaries).
+@immutable
+class FollowUpGroups {
+  const FollowUpGroups({
+    required this.overdue,
+    required this.today,
+    required this.upcoming,
+  });
+
+  factory FollowUpGroups.from(List<FollowUpWithLead> pending, DateTime now) {
+    final local = now.toLocal();
+    final tomorrow = DateTime(local.year, local.month, local.day + 1);
+    final overdue = <FollowUpWithLead>[];
+    final today = <FollowUpWithLead>[];
+    final upcoming = <FollowUpWithLead>[];
+    for (final item in pending) {
+      final due = item.followUp.dueAt;
+      if (due.isBefore(now)) {
+        overdue.add(item);
+      } else if (due.isBefore(tomorrow)) {
+        today.add(item);
+      } else {
+        upcoming.add(item);
+      }
+    }
+    return FollowUpGroups(overdue: overdue, today: today, upcoming: upcoming);
+  }
+
+  final List<FollowUpWithLead> overdue;
+  final List<FollowUpWithLead> today;
+  final List<FollowUpWithLead> upcoming;
+
+  /// Overdue plus due later today — what needs attention.
+  int get attentionCount => overdue.length + today.length;
+}

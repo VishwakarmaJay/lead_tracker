@@ -135,7 +135,11 @@ Only if the Milestone 0 POC passed.
 - Local notifications with IDs stored in SQLite; notification permission only when reminders are enabled.
 - Exit: follow-ups persist; completing/cancelling cancels the notification; permission denial doesn't break follow-ups.
 
-**Ships as:** release (`flutter_local_notifications` + manifest receivers).
+**Ships as:** release (`flutter_local_notifications` + manifest receivers + Gradle desugaring).
+
+**Status:** code done — Follow-ups tab (Overdue/Today/Upcoming/Done with counts and a nav badge), follow-up sheet with quick dates, complete/snooze/cancel, lead detail Follow-up button and card, "Follow up" chips when logging a call, Settings reminders switch (permission asked only when turned on), reminders rebuilt on every start and on lead delete/restore, tapping a reminder opens the lead. 181 automated tests; debug APK builds. Device check: `DEVICE_TEST_CHECKLIST.md` §J.
+
+Milestone 5 (call-history sync) is still waiting on the call-log POC on the realme.
 
 ## Milestone 7 — Dashboard, backup, and hardening
 
@@ -145,7 +149,9 @@ Only if the Milestone 0 POC passed.
 - Device test checklist, including a patch + restart run.
 - Exit: offline core flow works; backup includes DB and recordings; restore passes on a clean install; format/analyze/tests pass; device smoke tests pass.
 
-**Ships as:** patch if no new native plugins are added; otherwise release.
+**Ships as:** new release — it adds Kotlin (`DocumentBridge.kt` for "Save to…"). No new plugins (`archive` is pure Dart).
+
+**Status:** code done — Dashboard (tiles, status chips, next follow-ups, latest calls, notices for waiting recordings and overdue backups), Backup & storage screen (back up to a place you choose, restore with checks + safety copy + restart, storage sizes with safe cleanups), accessibility pass (temperature not shown by colour alone, lead row and dashboard tested at 2× text size — both had overflows, now fixed). 201 automated tests; debug APK builds. Device check: `DEVICE_TEST_CHECKLIST.md` §K, plus the Shorebird patch run in §E.
 
 ## Per-milestone checklist
 

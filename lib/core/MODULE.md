@@ -23,6 +23,10 @@
 | `instances/shorebird_instance.dart` | `shorebirdProvider` (keepAlive) — `ShorebirdCodePush` |
 | `instances/app_restarter.dart` | `appRestarterProvider` (keepAlive) — restart with `RestartMode.process` |
 | `instances/phone_launcher.dart` | `phoneLauncherProvider` — `openDialer` (`tel:`, never places the call) and `openWhatsApp` (`wa.me`); injectable opener for tests |
+| `instances/app_paths.dart` | `appPathsProvider` → `AppPaths`: databases, documents, files, cache dirs and derived paths (db file, migration backups, recordings, share inbox, safety backups). Overridden with temp dirs in tests |
+| `instances/document_saver.dart` | `documentSaverProvider` — `save(path, suggestedName)`: Android "Save to…" (SAF) via `DocumentBridge.kt`, streamed; false if the user backs out |
+| `instances/app_database_instance.dart` (also) | `sqliteFactoryProvider` — the SQLite factory for opening other database files (backup checks); FFI in tests |
+| `instances/notification_service.dart` | `notificationServiceProvider` (keepAlive) — `ReminderNotifications` interface + `LocalReminderNotifications` (flutter_local_notifications): initialize with tap handler, launch payload, permission check/request, schedule (inexact, UTC instant), cancel, cancelAll. Tests use `FakeNotifications` |
 | `instances/file_picker_service.dart` | `filePickerServiceProvider` — `pickSpreadsheet()` (`.xlsx`/`.csv`, 20 MB cap, clears picker temp files) → `PickedFile(name, bytes)`; `pickAudio()` → `PickedAudio(path, name, size)` (not read into memory); `clearTemporaryFiles()` |
 | `utils/formatters.dart` | `formatTime`, `formatDate`, `formatDateTime` (Today/Yesterday), `formatCallDuration` |
 | `instances/share_bridge.dart` | `shareBridgeProvider` (keepAlive) + `SharedFilePayload` — Dart side of the Kotlin share bridge: `takePending`, `listCached` (durable inbox), `deleteCached`, `onSharesQueued` |

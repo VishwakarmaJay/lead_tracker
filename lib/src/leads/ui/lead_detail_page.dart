@@ -7,6 +7,7 @@ import 'package:lead_tracker/core/extension/context.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/providers/lead_detail_provider.dart';
 import 'package:lead_tracker/src/leads/ui/sections/lead_actions_section.dart';
+import 'package:lead_tracker/src/leads/ui/sections/lead_follow_ups_section.dart';
 import 'package:lead_tracker/src/leads/ui/sections/lead_header_section.dart';
 import 'package:lead_tracker/src/leads/ui/sections/lead_info_section.dart';
 import 'package:lead_tracker/src/leads/ui/sections/lead_timeline_section.dart';
@@ -61,6 +62,7 @@ class LeadDetailPage extends ConsumerWidget {
                   SliverToBoxAdapter(child: LeadHeaderSection(lead: lead)),
                   SliverToBoxAdapter(child: LeadActionsSection(lead: lead)),
                   SliverToBoxAdapter(child: LeadInfoSection(lead: lead)),
+                  SliverToBoxAdapter(child: LeadFollowUpsSection(lead: lead)),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),

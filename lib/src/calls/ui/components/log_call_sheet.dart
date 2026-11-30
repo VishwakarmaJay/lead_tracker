@@ -6,6 +6,7 @@ import 'package:lead_tracker/core/utils/formatters.dart';
 import 'package:lead_tracker/src/calls/data/models/call_log.dart';
 import 'package:lead_tracker/src/calls/providers/call_log_editor_provider.dart';
 import 'package:lead_tracker/src/calls/ui/components/call_labels.dart';
+import 'package:lead_tracker/src/follow_ups/ui/components/follow_up_dates.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/ui/components/lead_labels.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
@@ -69,6 +70,9 @@ class _LogCallSheetState extends ConsumerState<_LogCallSheet> {
   late CallType _callType;
   CallDisposition? _disposition;
   LeadTemperature? _temperature;
+
+  /// Optional follow-up to create with the call (new calls only).
+  QuickFollowUp? _followUp;
   late final TextEditingController _minutes;
   late final TextEditingController _summary;
 
@@ -135,6 +139,9 @@ class _LogCallSheetState extends ConsumerState<_LogCallSheet> {
               disposition: _disposition,
               summary: _summary.text,
               newTemperature: widget.existing == null ? _temperature : null,
+              followUpAt: widget.existing == null
+                  ? _followUp?.from(DateTime.now())
+                  : null,
             ),
             existing: widget.existing,
           );
@@ -221,6 +228,27 @@ class _LogCallSheetState extends ConsumerState<_LogCallSheet> {
                 border: OutlineInputBorder(),
               ),
             ),
+            if (isNew) ...[
+              const SizedBox(height: 20),
+              Text('Follow up', style: context.text.label),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('No'),
+                    selected: _followUp == null,
+                    onSelected: (_) => setState(() => _followUp = null),
+                  ),
+                  for (final quick in QuickFollowUp.values)
+                    ChoiceChip(
+                      label: Text(quick.label),
+                      selected: _followUp == quick,
+                      onSelected: (_) => setState(() => _followUp = quick),
+                    ),
+                ],
+              ),
+            ],
             if (isNew && widget.currentTemperature != null) ...[
               const SizedBox(height: 20),
               Text('Lead temperature', style: context.text.label),
