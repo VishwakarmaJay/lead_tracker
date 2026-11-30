@@ -17,6 +17,7 @@ import 'package:lead_tracker/src/routes/app_router.gr.dart';
 import 'package:lead_tracker/src/settings/providers/settings_provider.dart';
 import 'package:lead_tracker/src/shared/components/app_empty_widget.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
+import 'package:lead_tracker/src/shared/components/lead_tracker_logo.dart';
 
 /// Tab indexes in the home shell.
 abstract final class _Tab {
@@ -27,6 +28,9 @@ abstract final class _Tab {
 
 /// A summary of the work that needs attention. Every number comes straight
 /// from SQLite; tapping one opens the matching list.
+///
+/// Layout follows docs/design (Google Stitch, Nov 2026): logo header, one
+/// notice, 2×2 number tiles, status pills, follow-up and call cards.
 @RoutePage()
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -35,7 +39,7 @@ class DashboardPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(dashboardProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),
+      appBar: const _Header(),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(dashboardProvider.future),
         child: summary.unfold(
@@ -44,6 +48,55 @@ class DashboardPage extends ConsumerWidget {
               : _DashboardBody(summary: data),
           onRetry: () => ref.invalidate(dashboardProvider),
         ),
+      ),
+    );
+  }
+}
+
+/// Logo, a small "LEAD TRACKER" overline, and the screen title, with a
+/// hairline under it.
+class _Header extends StatelessWidget implements PreferredSizeWidget {
+  const _Header();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(73);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      toolbarHeight: 72,
+      titleSpacing: 16,
+      title: Row(
+        children: [
+          const LeadTrackerLogo(),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    'LEAD TRACKER',
+                    style: context.text.caption.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Semantics(
+                  header: true,
+                  child: Text('Dashboard', style: context.text.title),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, color: context.colors.border),
       ),
     );
   }
@@ -113,26 +166,32 @@ class _DashboardBody extends ConsumerWidget {
         lastBackup == null ||
         DateTime.now().difference(lastBackup) > const Duration(days: 14);
 
+    // One notice at a time: waiting recordings matter more than a backup.
+    final Widget? notice;
+    if (waiting.isNotEmpty) {
+      notice = _Notice(
+        icon: Icons.graphic_eq,
+        text:
+            '${waiting.length} shared '
+            "recording${waiting.length == 1 ? '' : 's'} waiting for a lead",
+        onTap: () => context.router.push(const SharedInboxRoute()),
+      );
+    } else if (backupDue) {
+      notice = _Notice(
+        icon: Icons.cloud_upload_outlined,
+        text: lastBackup == null
+            ? 'You have no backup yet. Save one off this phone.'
+            : "It's been a while since your last backup.",
+        onTap: () => context.router.push(const BackupRoute()),
+      );
+    } else {
+      notice = null;
+    }
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
-        if (waiting.isNotEmpty)
-          _Notice(
-            icon: Icons.graphic_eq,
-            text:
-                '${waiting.length} shared '
-                "recording${waiting.length == 1 ? '' : 's'} waiting for a "
-                'lead',
-            onTap: () => context.router.push(const SharedInboxRoute()),
-          ),
-        if (backupDue)
-          _Notice(
-            icon: Icons.backup_outlined,
-            text: lastBackup == null
-                ? 'You have no backup yet. Save one off this phone.'
-                : "It's been a while since your last backup.",
-            onTap: () => context.router.push(const BackupRoute()),
-          ),
+        if (notice != null) ...[notice, const SizedBox(height: 20)],
         // Two rows of two tiles that grow with the text size (a fixed-ratio
         // grid overflowed with large fonts).
         _MetricRow(
@@ -145,13 +204,13 @@ class _DashboardBody extends ConsumerWidget {
           second: _Metric(
             value: summary.hotLeads,
             label: 'Hot leads',
-            icon: LeadTemperature.hot.icon,
-            color: context.colors.hot,
+            icon: Icons.local_fire_department_outlined,
+            iconColor: context.colors.hot,
             onTap: () =>
                 _openLeads(context, ref, temperature: LeadTemperature.hot),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _MetricRow(
           first: _Metric(
             value: summary.callsToday,
@@ -163,7 +222,9 @@ class _DashboardBody extends ConsumerWidget {
             value: summary.followUpsDue,
             label: 'Follow-ups due',
             icon: Icons.event_outlined,
-            color: summary.followUpsDue > 0 ? context.colors.danger : null,
+            iconColor: context.colors.danger,
+            // Red only when something is actually due.
+            valueColor: summary.followUpsDue > 0 ? context.colors.danger : null,
             onTap: () => context.tabsRouter.setActiveIndex(_Tab.followUps),
           ),
         ),
@@ -175,10 +236,10 @@ class _DashboardBody extends ConsumerWidget {
             children: [
               for (final MapEntry(key: status, value: count)
                   in summary.leadsByStatus.entries)
-                ActionChip(
-                  label: Text('${status.label} · $count'),
-                  tooltip: 'Show $count ${status.label} leads',
-                  onPressed: () => _openLeads(context, ref, status: status),
+                _StatusPill(
+                  label: status.label,
+                  count: count,
+                  onTap: () => _openLeads(context, ref, status: status),
                 ),
             ],
           ),
@@ -190,30 +251,27 @@ class _DashboardBody extends ConsumerWidget {
         if (summary.nextFollowUps.isEmpty)
           Text('Nothing scheduled.', style: context.text.bodyMuted)
         else
-          Card(
-            margin: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final item in summary.nextFollowUps)
-                  FollowUpTile(
-                    key: ValueKey('f${item.followUp.id}'),
-                    followUp: item.followUp,
-                    leadName: item.leadName,
-                    onTap: () => context.router.push(
-                      LeadDetailRoute(leadId: item.followUp.leadId),
-                    ),
-                    onComplete: () async {
-                      try {
-                        await ref
-                            .read(followUpListProvider.notifier)
-                            .complete(item.followUp);
-                      } on AppException catch (e) {
-                        e.message.showSnackBar();
-                      }
-                    },
+          _ListCard(
+            children: [
+              for (final item in summary.nextFollowUps)
+                FollowUpTile(
+                  key: ValueKey('f${item.followUp.id}'),
+                  followUp: item.followUp,
+                  leadName: item.leadName,
+                  onTap: () => context.router.push(
+                    LeadDetailRoute(leadId: item.followUp.leadId),
                   ),
-              ],
-            ),
+                  onComplete: () async {
+                    try {
+                      await ref
+                          .read(followUpListProvider.notifier)
+                          .complete(item.followUp);
+                    } on AppException catch (e) {
+                      e.message.showSnackBar();
+                    }
+                  },
+                ),
+            ],
           ),
         _Heading(
           'Latest calls',
@@ -222,25 +280,48 @@ class _DashboardBody extends ConsumerWidget {
         if (summary.latestCalls.isEmpty)
           Text('No calls logged yet.', style: context.text.bodyMuted)
         else
-          Card(
-            margin: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final item in summary.latestCalls)
-                  CallLogTile(
-                    key: ValueKey('c${item.call.id}'),
-                    call: item.call,
-                    leadName: item.leadName ?? item.call.phone ?? 'Unknown',
-                    onTap: item.call.leadId == null || item.leadDeleted
-                        ? null
-                        : () => context.router.push(
-                            LeadDetailRoute(leadId: item.call.leadId!),
-                          ),
-                  ),
-              ],
-            ),
+          _ListCard(
+            children: [
+              for (final item in summary.latestCalls)
+                CallLogTile(
+                  key: ValueKey('c${item.call.id}'),
+                  call: item.call,
+                  leadName: item.leadName ?? item.call.phone ?? 'Unknown',
+                  onTap: item.call.leadId == null || item.leadDeleted
+                      ? null
+                      : () => context.router.push(
+                          LeadDetailRoute(leadId: item.call.leadId!),
+                        ),
+                ),
+            ],
           ),
       ],
+    );
+  }
+}
+
+/// White card, hairline border, rows separated by hairlines.
+class _ListCard extends StatelessWidget {
+  const _ListCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          children: [
+            for (final (index, child) in children.indexed) ...[
+              if (index > 0) Divider(height: 1, color: context.colors.border),
+              child,
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -259,7 +340,7 @@ class _MetricRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: first),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(child: second),
         ],
       ),
@@ -273,18 +354,19 @@ class _Metric extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
-    this.color,
+    this.iconColor,
+    this.valueColor,
   });
 
   final int value;
   final String label;
   final IconData icon;
   final VoidCallback onTap;
-  final Color? color;
+  final Color? iconColor;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? context.colors.primary;
     return Semantics(
       button: true,
       label: '$value $label',
@@ -295,24 +377,76 @@ class _Metric extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: tint, size: 20),
-                const SizedBox(height: 8),
+                Icon(
+                  icon,
+                  color: iconColor ?? context.colors.primary,
+                  size: 22,
+                ),
+                const SizedBox(height: 14),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '$value',
-                    style: context.text.title.copyWith(fontSize: 28),
+                    style: context.text.title.copyWith(
+                      fontSize: 32,
+                      height: 1.1,
+                      fontWeight: FontWeight.w700,
+                      color: valueColor,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(label, style: context.text.caption),
+                const SizedBox(height: 6),
+                Text(label, style: context.text.bodyMuted),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A rounded, outlined pill: "New · 11" with the count in grey.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.label,
+    required this.count,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Show $count $label leads',
+      excludeSemantics: true,
+      child: Material(
+        color: context.colors.surface,
+        shape: StadiumBorder(side: BorderSide(color: context.colors.border)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text.rich(
+              TextSpan(
+                text: label,
+                style: context.text.body,
+                children: [
+                  TextSpan(text: ' · $count', style: context.text.bodyMuted),
+                ],
+              ),
             ),
           ),
         ),
@@ -330,19 +464,32 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      padding: const EdgeInsets.only(top: 28, bottom: 10),
       child: Row(
         children: [
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: context.text.subtitle),
+              child: Text(
+                title,
+                style: context.text.subtitle.copyWith(fontSize: 18),
+              ),
             ),
           ),
           if (onSeeAll != null)
             TextButton(
               onPressed: onSeeAll,
-              child: Text('See all', semanticsLabel: 'See all $title'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(48, 40),
+              ),
+              child: Text(
+                'See all',
+                semanticsLabel: 'See all $title',
+                style: context.text.label.copyWith(
+                  color: context.colors.primary,
+                ),
+              ),
             ),
         ],
       ),
@@ -350,6 +497,7 @@ class _Heading extends StatelessWidget {
   }
 }
 
+/// A quiet tinted row with an outline: icon, text, chevron.
 class _Notice extends StatelessWidget {
   const _Notice({required this.icon, required this.text, required this.onTap});
 
@@ -359,14 +507,27 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      color: context.colors.primary.withValues(alpha: 0.08),
-      child: ListTile(
-        leading: Icon(icon, color: context.colors.primary),
-        title: Text(text, style: context.text.body),
-        trailing: const Icon(Icons.chevron_right),
+    final primary = context.colors.primary;
+    return Material(
+      color: primary.withValues(alpha: 0.07),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: primary.withValues(alpha: 0.18)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              Icon(icon, color: primary),
+              const SizedBox(width: 14),
+              Expanded(child: Text(text, style: context.text.body)),
+              Icon(Icons.chevron_right, color: context.colors.mutedText),
+            ],
+          ),
+        ),
       ),
     );
   }

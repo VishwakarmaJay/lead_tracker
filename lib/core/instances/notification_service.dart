@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -51,6 +53,9 @@ class LocalReminderNotifications implements ReminderNotifications {
       importance: Importance.high,
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,
+      // White "L·" mark (drawable-*/ic_notification.png), tinted indigo.
+      icon: 'ic_notification',
+      color: Color(0xFF3949AB),
     ),
   );
 
@@ -63,7 +68,9 @@ class LocalReminderNotifications implements ReminderNotifications {
   Future<void> initialize(void Function(String? payload) onTap) async {
     await _plugin.initialize(
       const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // Status-bar icons must be white on transparent; the full-colour
+        // launcher icon would show as a white square.
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
       ),
       onDidReceiveNotificationResponse: (response) => onTap(response.payload),
     );

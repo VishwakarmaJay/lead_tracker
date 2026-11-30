@@ -2,12 +2,13 @@
 
 **Path:** `lib/src/dashboard/` · **Layer:** feature · **Status:** Milestone 7 done
 
-`DashboardPage` (`DashboardRoute`, first tab). Pull to refresh.
+`DashboardPage` (`DashboardRoute`, first tab). Pull to refresh. Layout follows the Stitch dashboard design (`docs/design/GOOGLE_STITCH_PROMPTS.md`).
 
-- Notices: shared recordings waiting (→ Shared recordings); no backup / none in 14 days (→ Backup & storage).
-- Four tiles — **Leads**, **Hot leads**, **Calls today**, **Follow-ups due** (overdue + rest of today). Tapping opens the matching tab; Hot leads and the status chips also set the Leads filter.
-- **By status** chips with counts.
-- **Next follow-ups** (5, overdue first; circle marks done) and **Latest calls** (5), each with *See all*.
+- Header: `LeadTrackerLogo` + "LEAD TRACKER" caption + "Dashboard" title, hairline divider below. No avatar or "offline" pill (single user, always offline).
+- Notices, one at a time: shared recordings waiting (→ Shared recordings), else no backup / none in 14 days (→ Backup & storage).
+- Four metrics in two rows — **Leads**, **Hot leads**, **Calls today**, **Follow-ups due** (overdue + rest of today; red only when above 0). Tapping opens the matching tab; Hot leads and the status pills also set the Leads filter.
+- **By status** outline pills with counts.
+- **Next follow-ups** (5, overdue first; circle marks done) and **Latest calls** (5), each in a card with dividers and *See all*.
 - First run (no leads): a welcome with **Add lead** / **Import**.
 
 ## Data

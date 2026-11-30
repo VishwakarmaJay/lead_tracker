@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Lead Tracker</title>
+  <!-- Vector version of logo_app_icon.png (the refined design): monogram
+       "L" in white, orange "hot lead" dot in the open corner. -->
+  <rect width="1024" height="1024" rx="224" fill="#3949AB"/>
+  <path d="M356 288 L356 715.5 L668 715.5" fill="none" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
+  <circle cx="632" cy="368" r="76" fill="#FF8A65"/>
+</svg>

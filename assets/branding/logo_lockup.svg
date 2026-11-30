@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 320" width="1180" height="320">
+  <title>Lead Tracker</title>
+  <!-- Horizontal lockup: icon + wordmark (Inter SemiBold, #1B1C22). -->
+  <g transform="translate(16 16) scale(0.28125)">
+    <rect width="1024" height="1024" rx="224" fill="#3949AB"/>
+    <path d="M356 288 L356 715.5 L668 715.5" fill="none" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
+    <circle cx="632" cy="368" r="76" fill="#FF8A65"/>
+  </g>
+  <text x="352" y="205" font-family="Inter, 'SF Pro Display', Roboto, Arial, sans-serif"
+        font-size="128" font-weight="600" letter-spacing="-3" fill="#1B1C22">Lead Tracker</text>
+</svg>

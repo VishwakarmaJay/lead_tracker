@@ -33,8 +33,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       label: 'Dashboard',
     ),
     NavigationDestination(
-      icon: Icon(Icons.people_outline),
-      selectedIcon: Icon(Icons.people),
+      icon: Icon(Icons.assignment_ind_outlined),
+      selectedIcon: Icon(Icons.assignment_ind),
       label: 'Leads',
     ),
     NavigationDestination(
@@ -107,15 +107,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     final destinations = [
       for (final (index, destination) in _destinations.indexed)
         if (index == _followUpsTab && dueCount > 0)
+          // A small red dot (the count is on the Dashboard tile and in the
+          // tooltip, which screen readers announce).
           NavigationDestination(
-            icon: Badge(
-              label: Text('$dueCount'),
-              child: const Icon(Icons.event_outlined),
-            ),
-            selectedIcon: Badge(
-              label: Text('$dueCount'),
-              child: const Icon(Icons.event),
-            ),
+            icon: const Badge(smallSize: 8, child: Icon(Icons.event_outlined)),
+            selectedIcon: const Badge(smallSize: 8, child: Icon(Icons.event)),
             label: destination.label,
             tooltip: '$dueCount follow-ups overdue or due today',
           )

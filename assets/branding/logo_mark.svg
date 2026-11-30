@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="192 182 640 640" width="512" height="512">
+  <title>Lead Tracker</title>
+  <!-- The mark alone, for light backgrounds. -->
+  <path d="M356 288 L356 715.5 L668 715.5" fill="none" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" stroke="#3949AB"/>
+  <circle cx="632" cy="368" r="76" fill="#F4511E"/>
+</svg>
