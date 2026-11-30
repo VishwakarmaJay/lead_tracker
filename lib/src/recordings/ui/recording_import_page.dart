@@ -257,10 +257,7 @@ class _RecordingImportPageState extends ConsumerState<RecordingImportPage> {
             minLines: 2,
             maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Notes (optional)',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Notes (optional)'),
           ),
           const SizedBox(height: 96),
         ],

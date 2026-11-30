@@ -59,11 +59,6 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
     final leads = ref.watch(leadListProvider);
     final filter = ref.watch(leadListFilterProvider);
 
-    final searchBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: context.colors.border),
-    );
-
     return Scaffold(
       appBar: AppTabHeader(
         title: 'Leads',
@@ -82,6 +77,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
         label: const Text('Add lead'),
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -92,16 +88,6 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: 'Search name, company, email, phone',
-                filled: true,
-                fillColor: context.colors.surface,
-                border: searchBorder,
-                enabledBorder: searchBorder,
-                focusedBorder: searchBorder.copyWith(
-                  borderSide: BorderSide(
-                    color: context.colors.primary,
-                    width: 1.5,
-                  ),
-                ),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(

@@ -21,34 +21,68 @@ class LeadRepository {
   final Database _db;
   final DateTime Function() _now;
 
+  /// WHERE clause and arguments for [query] (null when it matches all rows).
+  static (String?, List<Object?>) _where(LeadQuery query) {
+    final where = <String>[];
+    final args = <Object?>[];
+    if (!query.includeDeleted) {
+      where.add('deleted_at IS NULL');
+    }
+    if (query.status != null) {
+      where.add('status = ?');
+      args.add(query.status!.dbValue);
+    }
+    if (query.temperature != null) {
+      where.add('temperature = ?');
+      args.add(query.temperature!.dbValue);
+    }
+    final text = query.text?.trim();
+    if (text != null && text.isNotEmpty) {
+      final pattern = '%${_escapeLike(text)}%';
+      where.add(
+        r"(name LIKE ? ESCAPE '\' OR company LIKE ? ESCAPE '\' "
+        r"OR email LIKE ? ESCAPE '\' OR phone LIKE ? ESCAPE '\' "
+        r"OR phone_normalized LIKE ? ESCAPE '\')",
+      );
+      args.addAll(List.filled(5, pattern));
+    }
+    return (where.isEmpty ? null : where.join(' AND '), args);
+  }
+
+  /// How many leads matching [query] have each status. Pass a query without
+  /// a status to see what each status filter would show. Missing = 0.
+  Future<Map<LeadStatus, int>> countByStatus(LeadQuery query) =>
+      _countBy('status', query, LeadStatus.values);
+
+  /// How many leads matching [query] have each temperature. Missing = 0.
+  Future<Map<LeadTemperature, int>> countByTemperature(LeadQuery query) =>
+      _countBy('temperature', query, LeadTemperature.values);
+
+  Future<Map<T, int>> _countBy<T extends DbValue>(
+    String column,
+    LeadQuery query,
+    List<T> values,
+  ) {
+    return Future(() async {
+      final (where, args) = _where(query);
+      // [column] is one of two fixed names above, never user input.
+      final rows = await _db.rawQuery(
+        'SELECT $column AS v, COUNT(*) AS n FROM leads '
+        '${where == null ? '' : 'WHERE $where '}GROUP BY $column',
+        args,
+      );
+      return {
+        for (final row in rows) enumFromDb(values, row['v']): row['n']! as int,
+      };
+    }).guard();
+  }
+
   Future<List<Lead>> searchLeads(LeadQuery query) {
     return Future(() async {
-      final where = <String>[];
-      final args = <Object?>[];
-      if (!query.includeDeleted) {
-        where.add('deleted_at IS NULL');
-      }
-      if (query.status != null) {
-        where.add('status = ?');
-        args.add(query.status!.dbValue);
-      }
-      if (query.temperature != null) {
-        where.add('temperature = ?');
-        args.add(query.temperature!.dbValue);
-      }
-      final text = query.text?.trim();
-      if (text != null && text.isNotEmpty) {
-        final pattern = '%${_escapeLike(text)}%';
-        where.add(
-          r"(name LIKE ? ESCAPE '\' OR company LIKE ? ESCAPE '\' "
-          r"OR email LIKE ? ESCAPE '\' OR phone LIKE ? ESCAPE '\' "
-          r"OR phone_normalized LIKE ? ESCAPE '\')",
-        );
-        args.addAll(List.filled(5, pattern));
-      }
+      final (where, args) = _where(query);
       final rows = await _db.query(
         'leads',
-        where: where.isEmpty ? null : where.join(' AND '),
+        where: where,
         whereArgs: args,
         orderBy: switch (query.sort) {
           LeadSort.name => 'name COLLATE NOCASE ASC, id ASC',

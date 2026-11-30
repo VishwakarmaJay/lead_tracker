@@ -49,6 +49,28 @@ Future<List<Lead>> leadList(Ref ref) {
   return ref.watch(leadRepositoryProvider).searchLeads(query);
 }
 
+/// For the status filter sheet: how many leads each status would show with
+/// the current search text and temperature filter.
+@riverpod
+Future<Map<LeadStatus, int>> leadStatusCounts(Ref ref) {
+  final query = ref.watch(leadListFilterProvider);
+  return ref
+      .watch(leadRepositoryProvider)
+      .countByStatus(
+        LeadQuery(text: query.text, temperature: query.temperature),
+      );
+}
+
+/// For the temperature filter sheet: how many leads each temperature would
+/// show with the current search text and status filter.
+@riverpod
+Future<Map<LeadTemperature, int>> leadTemperatureCounts(Ref ref) {
+  final query = ref.watch(leadListFilterProvider);
+  return ref
+      .watch(leadRepositoryProvider)
+      .countByTemperature(LeadQuery(text: query.text, status: query.status));
+}
+
 /// Leads matching [text], for the lead picker (log a call, attach a
 /// recording). Active leads only.
 @riverpod

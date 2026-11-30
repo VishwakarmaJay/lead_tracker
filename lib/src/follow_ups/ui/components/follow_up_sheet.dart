@@ -148,7 +148,6 @@ class _FollowUpSheetState extends ConsumerState<_FollowUpSheet> {
               },
               decoration: InputDecoration(
                 labelText: 'What to do',
-                border: const OutlineInputBorder(),
                 errorText: _titleError,
               ),
             ),
@@ -184,10 +183,7 @@ class _FollowUpSheetState extends ConsumerState<_FollowUpSheet> {
               minLines: 2,
               maxLines: 5,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Note (optional)'),
             ),
             const SizedBox(height: 24),
             FilledButton(

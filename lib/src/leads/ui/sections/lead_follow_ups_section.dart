@@ -25,9 +25,27 @@ class LeadFollowUpsSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Follow-ups', style: context.text.subtitle),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text('Follow-ups', style: context.text.subtitle),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => showFollowUpSheet(
+                  context,
+                  leadId: lead.id,
+                  leadName: lead.name,
+                ),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Schedule'),
+              ),
+            ],
+          ),
           Card(
-            margin: const EdgeInsets.only(top: 8),
+            margin: const EdgeInsets.only(top: 4),
             child: Column(
               children: [
                 for (final followUp in followUps)

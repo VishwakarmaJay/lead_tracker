@@ -33,10 +33,7 @@ class ImportMappingSection extends ConsumerWidget {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<int>(
                   initialValue: step.sheetIndex,
-                  decoration: const InputDecoration(
-                    labelText: 'Sheet',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Sheet'),
                   items: [
                     for (var i = 0; i < sheets.length; i++)
                       DropdownMenuItem(
@@ -134,7 +131,6 @@ class _FieldMapping extends StatelessWidget {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: field.required ? '${field.label} *' : field.label,
-              border: const OutlineInputBorder(),
             ),
             items: [
               const DropdownMenuItem<int?>(child: Text('— Not in this file —')),

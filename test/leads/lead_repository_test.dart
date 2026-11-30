@@ -98,6 +98,31 @@ void main() {
     ]);
   });
 
+  test('counts by status and temperature follow the other filters', () async {
+    await add('Asha', status: LeadStatus.won, temperature: LeadTemperature.hot);
+    await add('Bharat', status: LeadStatus.won);
+    await add('Chitra', temperature: LeadTemperature.hot);
+    final deleted = await add('Dev', status: LeadStatus.won);
+    await repo.deleteLead(deleted);
+
+    expect(await repo.countByStatus(const LeadQuery()), {
+      LeadStatus.won: 2,
+      LeadStatus.newLead: 1,
+    });
+    expect(
+      await repo.countByStatus(
+        const LeadQuery(temperature: LeadTemperature.hot),
+      ),
+      {LeadStatus.won: 1, LeadStatus.newLead: 1},
+    );
+    expect(
+      await repo.countByTemperature(
+        const LeadQuery(text: 'a', status: LeadStatus.won),
+      ),
+      {LeadTemperature.hot: 1, LeadTemperature.unrated: 1},
+    );
+  });
+
   group('search', () {
     setUp(() async {
       await add('Asha Rao', company: 'Pixel Works', email: 'asha@pixel.in');

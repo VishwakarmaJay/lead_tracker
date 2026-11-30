@@ -216,7 +216,6 @@ class _LogCallSheetState extends ConsumerState<_LogCallSheet> {
               decoration: const InputDecoration(
                 labelText: 'What was discussed?',
                 hintText: 'Budget, requirements, what you promised…',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -225,7 +224,6 @@ class _LogCallSheetState extends ConsumerState<_LogCallSheet> {
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: 'Duration (minutes, optional)',
-                border: OutlineInputBorder(),
               ),
             ),
             if (isNew) ...[

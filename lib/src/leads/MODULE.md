@@ -7,7 +7,7 @@
 | Route | Page | What |
 | --- | --- | --- |
 | `LeadsRoute` (tab) | `ui/leads_page.dart` | `AppTabHeader` (import action), search (debounced), status/temperature filter buttons, sort toggle (A–Z / Recent = last added or edited), lead count, list, **Add lead** |
-| `LeadDetailRoute(leadId)` `/leads/:id` | `ui/lead_detail_page.dart` | Header (status dropdown, temperature chips), Call / WhatsApp / Log call, contact info, Activity timeline, delete with Undo |
+| `LeadDetailRoute(leadId)` `/leads/:id` | `ui/lead_detail_page.dart` | Name card; status dropdown + four temperature tiles card; Call / WhatsApp / Log call / Add recording / Follow-up; contact card (copy number, open email / website); Follow-ups with *Schedule*; Activity card with event count and **Redial** on no-answer/busy calls; delete with Undo |
 | `LeadFormRoute(leadId?)` | `ui/lead_form_page.dart` | Add or edit. Live phone hint, warns on unrecognised or duplicate numbers, discard prompt |
 
 Sections: `ui/sections/lead_{header,actions,info,timeline}_section.dart`.
@@ -15,6 +15,7 @@ Sections: `ui/sections/lead_{header,actions,info,timeline}_section.dart`.
 ## Providers
 
 - `leadListFilterProvider` (`LeadQuery`: text, status, temperature, `LeadSort`) + `leadListProvider` — the Leads tab. `clearFilters` keeps the search text and sort.
+- `leadStatusCountsProvider` / `leadTemperatureCountsProvider` — per-option counts in the filter sheets (with the current search and the other filter). The sheets apply on **Apply filter**; Cancel keeps the old filter.
 - `leadSearchProvider(text)` — the lead picker.
 - `leadDetailProvider(leadId)` (`LeadDetail`) — `setStatus`, `setTemperature` (optimistic), `delete`, `restore`.
 - `leadTimelineProvider(leadId)` (`LeadTimeline`) — `List<TimelineEntry>`: `TimelineCall` and `TimelineRecording`, newest first; a linked recording sits just above its call (`buildTimeline`). `deleteCall`.
@@ -34,7 +35,7 @@ The lead row wraps onto two lines with large text sizes instead of overflowing (
 ## Data
 
 - `data/models/lead.dart` — `Lead`, `LeadDraft`, `LeadQuery`, `LeadStatus`, `LeadTemperature`.
-- `data/lead_repository.dart` — search, get, create (one or many, one transaction), update, soft delete/restore, `findByNormalizedPhone` → list, `activeNamesByNormalizedPhone` (import duplicate check).
+- `data/lead_repository.dart` — search (sort A–Z or recent), `countByStatus` / `countByTemperature`, get, create (one or many, one transaction), update, soft delete/restore, `findByNormalizedPhone` → list, `activeNamesByNormalizedPhone` (import duplicate check).
 
 The Leads tab links to the import wizard (`ImportRoute`) from the app bar and the empty state.
 

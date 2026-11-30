@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lead_tracker/core/error/app_exception.dart';
 import 'package:lead_tracker/core/extension/async_value.dart';
-import 'package:lead_tracker/core/extension/context.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/providers/lead_detail_provider.dart';
 import 'package:lead_tracker/src/leads/ui/sections/lead_actions_section.dart';
@@ -29,7 +28,8 @@ class LeadDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(current?.name ?? 'Lead'),
+        // The name is in the header card just below.
+        title: const Text('Lead details'),
         actions: [
           if (current != null) ...[
             IconButton(
@@ -63,12 +63,6 @@ class LeadDetailPage extends ConsumerWidget {
                   SliverToBoxAdapter(child: LeadActionsSection(lead: lead)),
                   SliverToBoxAdapter(child: LeadInfoSection(lead: lead)),
                   SliverToBoxAdapter(child: LeadFollowUpsSection(lead: lead)),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-                      child: Text('Activity', style: context.text.subtitle),
-                    ),
-                  ),
                   LeadTimelineSection(lead: lead),
                   const SliverToBoxAdapter(child: SizedBox(height: 32)),
                 ],

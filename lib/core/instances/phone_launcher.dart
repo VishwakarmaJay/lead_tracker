@@ -37,6 +37,28 @@ class PhoneLauncher {
     }
     return _open(Uri.https('wa.me', '/$digits'));
   }
+
+  /// Opens the mail app with a new message to [email]. Nothing is sent.
+  Future<bool> openEmail(String email) {
+    final address = email.trim();
+    if (address.isEmpty) {
+      return Future.value(false);
+    }
+    return _open(Uri(scheme: 'mailto', path: address));
+  }
+
+  /// Opens [website] in the browser app (adds `https://` when there is no
+  /// scheme). Only http(s) links are opened.
+  Future<bool> openWebsite(String website) {
+    final text = website.trim();
+    final uri = Uri.tryParse(text.contains('://') ? text : 'https://$text');
+    if (uri == null ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      return Future.value(false);
+    }
+    return _open(uri);
+  }
 }
 
 @riverpod

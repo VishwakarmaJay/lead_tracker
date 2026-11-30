@@ -245,7 +245,6 @@ class _LeadFormState extends ConsumerState<_LeadForm> {
                 validator: validateLeadName,
                 decoration: const InputDecoration(
                   labelText: 'Name *',
-                  border: OutlineInputBorder(),
                   counterText: '',
                 ),
               ),
@@ -257,7 +256,6 @@ class _LeadFormState extends ConsumerState<_LeadForm> {
                 validator: validateLeadPhone,
                 decoration: InputDecoration(
                   labelText: 'Phone *',
-                  border: const OutlineInputBorder(),
                   helperText: _phoneHelper(normalizer.normalize(_phone.text)),
                   helperStyle:
                       normalizer.isValid(_phone.text) ||
@@ -291,7 +289,7 @@ class _LeadFormState extends ConsumerState<_LeadForm> {
               const SizedBox(height: 8),
               DropdownButtonFormField<LeadStatus>(
                 initialValue: _status,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
+                decoration: const InputDecoration(),
                 items: [
                   for (final status in LeadStatus.values)
                     DropdownMenuItem(value: status, child: Text(status.label)),
@@ -304,13 +302,18 @@ class _LeadFormState extends ConsumerState<_LeadForm> {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final temperature in LeadTemperature.values)
                     ChoiceChip(
+                      // Keep the temperature icon visible when selected.
+                      showCheckmark: false,
                       avatar: Icon(
                         temperature.icon,
                         size: 18,
-                        color: temperature.color(context),
+                        color: _temperature == temperature
+                            ? context.colors.primary
+                            : temperature.color(context),
                       ),
                       label: Text(temperature.label),
                       selected: _temperature == temperature,
@@ -327,7 +330,6 @@ class _LeadFormState extends ConsumerState<_LeadForm> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   labelText: 'Notes',
-                  border: OutlineInputBorder(),
                   alignLabelWithHint: true,
                 ),
               ),
@@ -364,11 +366,7 @@ class _LeadFormState extends ConsumerState<_LeadForm> {
         textCapitalization: capitalization,
         textInputAction: TextInputAction.next,
         validator: validator,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          border: const OutlineInputBorder(),
-        ),
+        decoration: InputDecoration(labelText: label, hintText: hint),
       ),
     );
   }

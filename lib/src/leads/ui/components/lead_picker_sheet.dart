@@ -77,7 +77,6 @@ class _LeadPickerState extends ConsumerState<_LeadPicker> {
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.search),
                       hintText: 'Name, company, or phone',
-                      border: OutlineInputBorder(),
                     ),
                   ),
                 ],

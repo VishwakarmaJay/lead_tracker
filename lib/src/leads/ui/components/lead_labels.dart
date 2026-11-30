@@ -52,7 +52,7 @@ extension LeadTemperatureLabel on LeadTemperature {
   };
 
   IconData get icon => switch (this) {
-    LeadTemperature.unrated => Icons.radio_button_unchecked,
+    LeadTemperature.unrated => Icons.remove,
     LeadTemperature.hot => Icons.local_fire_department,
     LeadTemperature.warm => Icons.wb_sunny_outlined,
     LeadTemperature.cold => Icons.ac_unit,

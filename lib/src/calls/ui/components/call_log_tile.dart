@@ -52,12 +52,20 @@ class CallLogTile extends StatelessWidget {
         children: [
           Text(details, style: context.text.caption),
           if (summary != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              summary,
-              style: context.text.body,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+            const SizedBox(height: 6),
+            // The call summary in a soft bubble (docs/design).
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: context.colors.primary.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                summary,
+                style: context.text.body,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ],

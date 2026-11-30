@@ -26,7 +26,12 @@ final _leads = [
 
 Widget _app({double textScale = 1}) {
   return ProviderScope(
-    overrides: [leadListProvider.overrideWith((ref) async => _leads)],
+    overrides: [
+      leadListProvider.overrideWith((ref) async => _leads),
+      leadStatusCountsProvider.overrideWith(
+        (ref) async => {LeadStatus.newLead: 14, LeadStatus.won: 3},
+      ),
+    ],
     child: MaterialApp(
       theme: buildAppTheme(Brightness.light),
       builder: (context, child) => MediaQuery(
@@ -70,6 +75,39 @@ void main() {
       tester.element(find.byType(LeadsPage)),
     );
     expect(container.read(leadListFilterProvider).sort, LeadSort.recent);
+  });
+
+  testWidgets('status sheet shows counts; Apply sets the filter, Cancel '
+      'does not', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LeadsPage)),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Status filter: any'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter by status'), findsOneWidget);
+    expect(find.text('14'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(4));
+
+    // Cancel keeps the old filter.
+    await tester.tap(find.text('Won'));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(container.read(leadListFilterProvider).status, isNull);
+
+    await tester.tap(find.bySemanticsLabel('Status filter: any'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Won'));
+    await tester.pump();
+    await tester.tap(find.text('Apply filter'));
+    await tester.pumpAndSettle();
+    expect(container.read(leadListFilterProvider).status, LeadStatus.won);
   });
 
   testWidgets('no overflow at twice the text size', (tester) async {

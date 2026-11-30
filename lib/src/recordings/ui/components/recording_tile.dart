@@ -51,7 +51,12 @@ class RecordingTile extends StatelessWidget {
         ],
       ),
       isThreeLine: notes != null,
-      trailing: const Icon(Icons.play_circle_outline),
+      trailing: Icon(
+        Icons.play_circle_outline,
+        size: 28,
+        color: context.colors.primary,
+        semanticLabel: 'Play',
+      ),
     );
   }
 }
