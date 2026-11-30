@@ -147,7 +147,9 @@ class _ViewChips extends StatelessWidget {
             Builder(
               builder: (context) {
                 final isSelected = view == selected;
-                final count = counts[view];
+                // No badge for an empty list ("Today 0" is noise).
+                final rawCount = counts[view];
+                final count = (rawCount ?? 0) > 0 ? rawCount : null;
                 final urgent = view == FollowUpView.overdue && (count ?? 0) > 0;
                 final foreground = isSelected
                     ? colors.onPrimary
