@@ -17,7 +17,7 @@ import 'package:lead_tracker/src/routes/app_router.gr.dart';
 import 'package:lead_tracker/src/settings/providers/settings_provider.dart';
 import 'package:lead_tracker/src/shared/components/app_empty_widget.dart';
 import 'package:lead_tracker/src/shared/components/app_snack_bar.dart';
-import 'package:lead_tracker/src/shared/components/lead_tracker_logo.dart';
+import 'package:lead_tracker/src/shared/components/app_tab_header.dart';
 
 /// Tab indexes in the home shell.
 abstract final class _Tab {
@@ -39,7 +39,7 @@ class DashboardPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(dashboardProvider);
     return Scaffold(
-      appBar: const _Header(),
+      appBar: const AppTabHeader(title: 'Dashboard'),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(dashboardProvider.future),
         child: summary.unfold(
@@ -48,55 +48,6 @@ class DashboardPage extends ConsumerWidget {
               : _DashboardBody(summary: data),
           onRetry: () => ref.invalidate(dashboardProvider),
         ),
-      ),
-    );
-  }
-}
-
-/// Logo, a small "LEAD TRACKER" overline, and the screen title, with a
-/// hairline under it.
-class _Header extends StatelessWidget implements PreferredSizeWidget {
-  const _Header();
-
-  @override
-  Size get preferredSize => const Size.fromHeight(73);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      toolbarHeight: 72,
-      titleSpacing: 16,
-      title: Row(
-        children: [
-          const LeadTrackerLogo(),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(
-                  child: Text(
-                    'LEAD TRACKER',
-                    style: context.text.caption.copyWith(
-                      fontSize: 11,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Semantics(
-                  header: true,
-                  child: Text('Dashboard', style: context.text.title),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Divider(height: 1, color: context.colors.border),
       ),
     );
   }

@@ -42,6 +42,24 @@ void main() {
     expect(container.read(leadListFilterProvider).text, 'ash');
   });
 
+  test('sort order survives search and filter changes', () async {
+    final (container, _) = await createTestContainer();
+    final filter = container.read(leadListFilterProvider.notifier)
+      ..setSort(LeadSort.recent)
+      ..setText('a')
+      ..setStatus(LeadStatus.won)
+      ..setTemperature(LeadTemperature.hot)
+      ..clearFilters();
+
+    final query = container.read(leadListFilterProvider);
+    expect(query.sort, LeadSort.recent);
+    expect(query.text, 'a');
+    expect(query.status, isNull);
+
+    filter.setSort(LeadSort.name);
+    expect(container.read(leadListFilterProvider).sort, LeadSort.name);
+  });
+
   test('detail: status and temperature changes are saved', () async {
     final (container, db) = await createTestContainer();
     final id = await LeadRepository(

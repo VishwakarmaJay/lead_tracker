@@ -77,6 +77,27 @@ void main() {
     },
   );
 
+  test('recent sort puts the latest added or edited lead first', () async {
+    final asha = await add('Asha');
+    clock.advance(const Duration(minutes: 1));
+    await add('Bharat');
+    clock.advance(const Duration(minutes: 1));
+    await add('Chitra');
+    clock.advance(const Duration(minutes: 1));
+    final lead = (await repo.getLeadById(asha))!;
+    await repo.updateLead(lead.copyWith(status: LeadStatus.contacted));
+
+    final recent = await repo.searchLeads(
+      const LeadQuery(sort: LeadSort.recent),
+    );
+    expect(recent.map((l) => l.name), ['Asha', 'Chitra', 'Bharat']);
+    expect((await repo.searchLeads(const LeadQuery())).map((l) => l.name), [
+      'Asha',
+      'Bharat',
+      'Chitra',
+    ]);
+  });
+
   group('search', () {
     setUp(() async {
       await add('Asha Rao', company: 'Pixel Works', email: 'asha@pixel.in');

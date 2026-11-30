@@ -19,10 +19,12 @@ class LeadTile extends ConsumerWidget {
     final subtitle = [lead.company, lead.phone].whereType<String>().join(' · ');
     return ListTile(
       onTap: () => context.router.push(LeadDetailRoute(leadId: lead.id)),
+      tileColor: context.colors.surface,
+      contentPadding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
       leading: LeadAvatar(lead: lead),
       title: Text(
         lead.name,
-        style: context.text.label,
+        style: context.text.label.copyWith(fontSize: 16),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -34,7 +36,10 @@ class LeadTile extends ConsumerWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            LabelPill(text: lead.status.label),
+            LabelPill(
+              text: lead.status.label,
+              color: lead.status.color(context),
+            ),
             if (lead.phoneNormalized == null)
               Tooltip(
                 message: 'Phone number not recognised',

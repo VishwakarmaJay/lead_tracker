@@ -11,6 +11,8 @@
 | `app_empty_widget.dart` | `AppEmptyWidget(title, message, icon, action)` — empty state |
 | `app_confirmation.dart` | `showAppConfirmation(...)` → `bool`; `destructive: true` for deletes |
 | `app_snack_bar.dart` | `'message'.showSnackBar(actionLabel:, onAction:)` from widgets or notifiers (e.g. Undo) |
+| `lead_tracker_logo.dart` | `LeadTrackerLogo(size:)` — the app icon drawn in code |
+| `app_tab_header.dart` | `AppTabHeader(title:, actions:)` — logo + "LEAD TRACKER" overline + title app bar for tab screens (Dashboard, Leads) |
 
 ## Providers
 

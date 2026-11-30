@@ -179,6 +179,15 @@ class LeadDraft {
   };
 }
 
+/// Order of the leads list.
+enum LeadSort {
+  /// A–Z, case-insensitive.
+  name,
+
+  /// Most recently added or edited first.
+  recent,
+}
+
 /// Search/filter for the leads list. Value-equal so it can be a provider
 /// `family` key.
 @immutable
@@ -187,6 +196,7 @@ class LeadQuery {
     this.text,
     this.status,
     this.temperature,
+    this.sort = LeadSort.name,
     this.includeDeleted = false,
     this.limit,
     this.offset = 0,
@@ -196,6 +206,7 @@ class LeadQuery {
   final String? text;
   final LeadStatus? status;
   final LeadTemperature? temperature;
+  final LeadSort sort;
   final bool includeDeleted;
   final int? limit;
   final int offset;
@@ -206,11 +217,19 @@ class LeadQuery {
       other.text == text &&
       other.status == status &&
       other.temperature == temperature &&
+      other.sort == sort &&
       other.includeDeleted == includeDeleted &&
       other.limit == limit &&
       other.offset == offset;
 
   @override
-  int get hashCode =>
-      Object.hash(text, status, temperature, includeDeleted, limit, offset);
+  int get hashCode => Object.hash(
+    text,
+    status,
+    temperature,
+    sort,
+    includeDeleted,
+    limit,
+    offset,
+  );
 }

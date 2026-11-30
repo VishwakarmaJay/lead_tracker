@@ -50,7 +50,10 @@ class LeadRepository {
         'leads',
         where: where.isEmpty ? null : where.join(' AND '),
         whereArgs: args,
-        orderBy: 'name COLLATE NOCASE ASC, id ASC',
+        orderBy: switch (query.sort) {
+          LeadSort.name => 'name COLLATE NOCASE ASC, id ASC',
+          LeadSort.recent => 'updated_at DESC, id DESC',
+        },
         limit: query.limit,
         offset: query.limit == null ? null : query.offset,
       );

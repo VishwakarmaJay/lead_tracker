@@ -4,7 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'lead_list_provider.g.dart';
 
-/// Search text and filters of the Leads tab.
+/// Search text, filters and sort order of the Leads tab.
 @riverpod
 class LeadListFilter extends _$LeadListFilter {
   @override
@@ -14,21 +14,32 @@ class LeadListFilter extends _$LeadListFilter {
     text: text.trim().isEmpty ? null : text.trim(),
     status: state.status,
     temperature: state.temperature,
+    sort: state.sort,
   );
 
   void setStatus(LeadStatus? status) => state = LeadQuery(
     text: state.text,
     status: status,
     temperature: state.temperature,
+    sort: state.sort,
   );
 
   void setTemperature(LeadTemperature? temperature) => state = LeadQuery(
     text: state.text,
     status: state.status,
     temperature: temperature,
+    sort: state.sort,
   );
 
-  void clearFilters() => state = LeadQuery(text: state.text);
+  void setSort(LeadSort sort) => state = LeadQuery(
+    text: state.text,
+    status: state.status,
+    temperature: state.temperature,
+    sort: sort,
+  );
+
+  /// Clears status and temperature; keeps the search text and sort order.
+  void clearFilters() => state = LeadQuery(text: state.text, sort: state.sort);
 }
 
 /// Leads matching the current filter.

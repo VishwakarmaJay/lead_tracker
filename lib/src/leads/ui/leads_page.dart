@@ -4,12 +4,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lead_tracker/core/extension/async_value.dart';
+import 'package:lead_tracker/core/extension/context.dart';
 import 'package:lead_tracker/src/leads/data/models/lead.dart';
 import 'package:lead_tracker/src/leads/providers/lead_list_provider.dart';
 import 'package:lead_tracker/src/leads/ui/components/lead_filter_bar.dart';
 import 'package:lead_tracker/src/leads/ui/components/lead_tile.dart';
 import 'package:lead_tracker/src/routes/app_router.gr.dart';
 import 'package:lead_tracker/src/shared/components/app_empty_widget.dart';
+import 'package:lead_tracker/src/shared/components/app_tab_header.dart';
 
 @RoutePage()
 class LeadsPage extends ConsumerStatefulWidget {
@@ -57,13 +59,18 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
     final leads = ref.watch(leadListProvider);
     final filter = ref.watch(leadListFilterProvider);
 
+    final searchBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: context.colors.border),
+    );
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Leads'),
+      appBar: AppTabHeader(
+        title: 'Leads',
         actions: [
           IconButton(
             tooltip: 'Import from Excel or CSV',
-            icon: const Icon(Icons.upload_file),
+            icon: const Icon(Icons.upload_file_outlined),
             onPressed: () => context.router.push(const ImportRoute()),
           ),
         ],
@@ -77,7 +84,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: TextField(
               controller: _search,
               onChanged: _onSearchChanged,
@@ -85,8 +92,16 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: 'Search name, company, email, phone',
-                border: const OutlineInputBorder(),
-                isDense: true,
+                filled: true,
+                fillColor: context.colors.surface,
+                border: searchBorder,
+                enabledBorder: searchBorder,
+                focusedBorder: searchBorder.copyWith(
+                  borderSide: BorderSide(
+                    color: context.colors.primary,
+                    width: 1.5,
+                  ),
+                ),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
@@ -102,14 +117,30 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
             child: leads.unfold(
               (items) => items.isEmpty
                   ? _EmptyLeads(filtered: _isFiltered(filter))
-                  : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: 96),
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final lead = items[index];
-                        return LeadTile(key: ValueKey(lead.id), lead: lead);
-                      },
+                  : Column(
+                      children: [
+                        _CountStrip(
+                          count: items.length,
+                          filtered: _isFiltered(filter),
+                        ),
+                        Expanded(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.only(bottom: 96),
+                            itemCount: items.length,
+                            separatorBuilder: (_, _) => Divider(
+                              height: 1,
+                              color: context.colors.border,
+                            ),
+                            itemBuilder: (context, index) {
+                              final lead = items[index];
+                              return LeadTile(
+                                key: ValueKey(lead.id),
+                                lead: lead,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
               onRetry: () => ref.invalidate(leadListProvider),
             ),
@@ -121,6 +152,42 @@ class _LeadsPageState extends ConsumerState<LeadsPage> {
 
   static bool _isFiltered(LeadQuery query) =>
       query.text != null || query.status != null || query.temperature != null;
+}
+
+/// "8 LEADS" (or "3 MATCHING LEADS") between the filters and the list.
+class _CountStrip extends StatelessWidget {
+  const _CountStrip({required this.count, required this.filtered});
+
+  final int count;
+  final bool filtered;
+
+  @override
+  Widget build(BuildContext context) {
+    final noun = count == 1 ? 'lead' : 'leads';
+    final text = filtered ? '$count matching $noun' : '$count $noun';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: context.colors.primary.withValues(alpha: 0.04),
+        border: Border.symmetric(
+          horizontal: BorderSide(color: context.colors.border),
+        ),
+      ),
+      child: Semantics(
+        liveRegion: true,
+        label: text,
+        excludeSemantics: true,
+        child: Text(
+          text.toUpperCase(),
+          style: context.text.caption.copyWith(
+            letterSpacing: 1,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _EmptyLeads extends ConsumerWidget {

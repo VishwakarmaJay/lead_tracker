@@ -13,6 +13,27 @@ extension LeadStatusLabel on LeadStatus {
     LeadStatus.won => 'Won',
     LeadStatus.lost => 'Lost',
   };
+
+  /// Pill colour: grey for early stages, indigo while in progress, green for
+  /// won, red for lost. The label text always says the status too.
+  Color color(BuildContext context) => switch (this) {
+    LeadStatus.newLead || LeadStatus.contacted => context.colors.mutedText,
+    LeadStatus.qualified || LeadStatus.proposalSent => context.colors.primary,
+    LeadStatus.won => context.colors.success,
+    LeadStatus.lost => context.colors.danger,
+  };
+}
+
+/// Up to two initials: first letters of the first and last words
+/// ("Asha Rao" → "AR", "Chitra" → "C").
+String leadInitials(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  if (words.isEmpty) {
+    return '?';
+  }
+  final first = words.first.characters.first;
+  final last = words.length > 1 ? words.last.characters.first : '';
+  return (first + last).toUpperCase();
 }
 
 extension LeadTemperatureLabel on LeadTemperature {
@@ -38,7 +59,7 @@ extension LeadTemperatureLabel on LeadTemperature {
   };
 }
 
-/// Circle with the lead's initial, ringed in its temperature color.
+/// Circle with the lead's initials, ringed in its temperature color.
 class LeadAvatar extends StatelessWidget {
   const LeadAvatar({required this.lead, super.key});
 
@@ -47,9 +68,7 @@ class LeadAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = lead.temperature.color(context);
-    final initial = lead.name.trim().isEmpty
-        ? '?'
-        : lead.name.trim().characters.first.toUpperCase();
+    final initials = leadInitials(lead.name);
     final rated = lead.temperature != LeadTemperature.unrated;
     // Temperature is shown by an icon as well as the ring colour, and read
     // out by screen readers — colour alone isn't enough.
@@ -57,22 +76,29 @@ class LeadAvatar extends StatelessWidget {
       label: rated ? '${lead.temperature.label} lead' : 'Unrated lead',
       excludeSemantics: true,
       child: SizedBox(
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         child: Stack(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: color.withValues(alpha: 0.15),
-                border: Border.all(color: color, width: 2),
+                color: color.withValues(alpha: 0.08),
+                border: Border.all(color: color, width: 1.5),
               ),
-              child: Text(
-                initial,
-                style: context.text.label.copyWith(color: color),
+              // Stays inside the circle at large text sizes.
+              child: FittedBox(
+                child: Text(
+                  initials,
+                  style: context.text.label.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
             if (rated)

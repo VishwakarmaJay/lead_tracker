@@ -6,7 +6,7 @@
 
 | Route | Page | What |
 | --- | --- | --- |
-| `LeadsRoute` (tab) | `ui/leads_page.dart` | Search (debounced), status/temperature filter chips, list, **Add lead** |
+| `LeadsRoute` (tab) | `ui/leads_page.dart` | `AppTabHeader` (import action), search (debounced), status/temperature filter buttons, sort toggle (A–Z / Recent = last added or edited), lead count, list, **Add lead** |
 | `LeadDetailRoute(leadId)` `/leads/:id` | `ui/lead_detail_page.dart` | Header (status dropdown, temperature chips), Call / WhatsApp / Log call, contact info, Activity timeline, delete with Undo |
 | `LeadFormRoute(leadId?)` | `ui/lead_form_page.dart` | Add or edit. Live phone hint, warns on unrecognised or duplicate numbers, discard prompt |
 
@@ -14,7 +14,7 @@ Sections: `ui/sections/lead_{header,actions,info,timeline}_section.dart`.
 
 ## Providers
 
-- `leadListFilterProvider` (`LeadQuery`) + `leadListProvider` — the Leads tab.
+- `leadListFilterProvider` (`LeadQuery`: text, status, temperature, `LeadSort`) + `leadListProvider` — the Leads tab. `clearFilters` keeps the search text and sort.
 - `leadSearchProvider(text)` — the lead picker.
 - `leadDetailProvider(leadId)` (`LeadDetail`) — `setStatus`, `setTemperature` (optimistic), `delete`, `restore`.
 - `leadTimelineProvider(leadId)` (`LeadTimeline`) — `List<TimelineEntry>`: `TimelineCall` and `TimelineRecording`, newest first; a linked recording sits just above its call (`buildTimeline`). `deleteCall`.
@@ -27,7 +27,7 @@ The detail screen's actions include **Add recording** (file-picker fallback → 
 ## Public for other features
 
 - `ui/components/lead_picker_sheet.dart` — `showLeadPicker(context)` → `Lead?`.
-- `ui/components/lead_labels.dart` — `status.label`, `temperature.label/color/icon`, `LeadAvatar` (temperature shown by ring colour **and** an icon, read out as "Hot lead"), `LabelPill` (shrinks with large text).
+- `ui/components/lead_labels.dart` — `status.label/color`, `temperature.label/color/icon`, `leadInitials`, `LeadAvatar` (two initials; temperature shown by ring colour **and** an icon, read out as "Hot lead"), `LabelPill` (shrinks with large text).
 
 The lead row wraps onto two lines with large text sizes instead of overflowing (tested at 2×).
 
